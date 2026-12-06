@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hafalan Korea per Situasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: satu kolom sempit. Ringkasan hari, deretan 30 hari, lalu panel belajar. Kartu berlatar garis bantu kertas latihan hangul. */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface2:#E8ECF2; --ink:#12161C; --muted:#586272;
+  --line:#D5DBE5; --guide:#E4E9F1; --accent:#1D4ED8; --accent-ink:#FFFFFF; --accent-soft:#E2EAFD;
+  --good:#16794A; --good-soft:#DDF3E7; --bad:#B42318; --bad-soft:#FBE3E0;
+  --f-body:'Inter','Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-ko:'Noto Sans KR','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1218; --surface:#161B23; --surface2:#1F2630; --ink:#E7EBF1; --muted:#9AA5B5;
+    --line:#2B3441; --guide:#222B37; --accent:#7FA0FF; --accent-ink:#0B1020; --accent-soft:#1B2745;
+    --good:#5FD39A; --good-soft:#133224; --bad:#FF8B7E; --bad-soft:#3A1B18; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1218; --surface:#161B23; --surface2:#1F2630; --ink:#E7EBF1; --muted:#9AA5B5;
+  --line:#2B3441; --guide:#222B37; --accent:#7FA0FF; --accent-ink:#0B1020; --accent-soft:#1B2745;
+  --good:#5FD39A; --good-soft:#133224; --bad:#FF8B7E; --bad-soft:#3A1B18; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.ko{font-family:var(--f-ko)}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+button{font:inherit;color:inherit}
+.btn{font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-height:44px;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.good{background:var(--good);color:var(--surface);border-color:var(--good)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.seg{display:inline-flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px;max-width:100%;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;color:var(--muted);min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.hero{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hero .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.hero .big span{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+.hero .today{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.stats{display:flex;gap:24px;margin:0;flex-wrap:wrap}
+.stats dt{font-size:12px;color:var(--muted);font-weight:600}
+.stats dd{margin:0;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stats small{font-size:14px;color:var(--muted);font-weight:500}
+.total{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;flex-basis:100%}
+.total i{display:block;height:100%;width:var(--p);background:var(--good)}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.strip{flex-wrap:wrap;overflow:visible}.chip{flex:0 0 auto;width:auto;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;scroll-snap-align:center}
+.chip .n{font-weight:600;font-size:13px;padding:0 8px;line-height:1.25}
+.chip .bar{width:100%;min-width:28px;height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}
+.chip .bar i{display:block;height:100%;width:var(--p);background:var(--good)}
+.chip.today{background:var(--accent-soft)}
+.chip.today .n{color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.panel-head h2{font-size:20px;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:10px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:44px}
+.tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;line-height:20px;margin-left:6px;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px}
+.controls label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+.controls input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+.cardwrap{position:relative}
+.card{width:100%;min-height:270px;border:1px solid var(--line);border-radius:14px;padding:30px 20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;
+  background-color:var(--surface);
+  background-image:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--guide) calc(50% - .5px),var(--guide) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--guide) calc(50% - .5px),var(--guide) calc(50% + .5px),transparent calc(50% + .5px));}
+.card .q{font-size:clamp(32px,9vw,52px);font-weight:700;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.card .q.mean{font-family:var(--f-body);font-size:clamp(24px,6.5vw,34px);font-weight:600;letter-spacing:-.01em}
+.card .a{font-size:clamp(20px,5vw,26px);font-weight:600;color:var(--accent);overflow-wrap:anywhere;padding:8px 14px;background:var(--surface);border-radius:8px;text-wrap:balance}
+.card .a.ko{font-size:clamp(28px,7vw,40px)}
+.card .hint{font-size:13px;color:var(--muted);background:var(--surface);padding:2px 10px;border-radius:6px}
+.spk{display:none;position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;align-items:center;justify-content:center;color:var(--accent)}
+body.has-ko .spk{display:inline-flex}
+.spk svg{width:20px;height:20px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer;min-height:48px;font-size:16px;overflow-wrap:anywhere}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt .k{flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default;color:var(--ink)}
+.qprompt{font-size:clamp(28px,8vw,44px);font-weight:700;line-height:1.2;text-align:center;padding:22px 8px;text-wrap:balance;overflow-wrap:anywhere}
+.qprompt.mean{font-family:var(--f-body);font-size:clamp(22px,6vw,30px);font-weight:600}
+.fb{padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:14px}
+.fb b{font-weight:700}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:12px 0}
+.result .score{font-size:54px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.result .score small{font-size:22px;color:var(--muted);font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .w{font-size:18px;font-weight:500;display:flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--surface2);border:1px solid var(--line)}
+.dot.on{background:var(--good);border-color:var(--good)}
+.row .m{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.reveal{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:13px;min-height:36px}
+.reveal.on{border-style:solid;border-color:transparent;background:var(--surface2);color:var(--ink);font-size:15px;text-align:left}
+.empty{padding:28px 8px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+details.how{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+details.how summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+details.how ol{margin:0 0 12px;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.foot input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.reader{display:flex;flex-direction:column;gap:10px}
+.reader input{font:inherit;font-size:22px;font-weight:600;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.out{background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0}
+.out .t{font-size:12px;color:var(--muted);font-weight:600}
+.out .v{font-size:22px;font-weight:600;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;background:var(--surface);min-width:0}
+.tile .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .h{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.box h3{font-size:15px}
+.box ul{margin:0;padding-left:18px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+td.c{font-weight:700;font-size:18px}
+.note{font-size:13px;color:var(--muted)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h3{font-size:16px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,.chip{transition:border-color .12s,background-color .12s}}
+.rom{font-size:clamp(16px,4.5vw,20px);color:var(--muted);font-weight:500;letter-spacing:.02em;background:var(--surface);padding:0 8px;border-radius:6px}
+.foot label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.catsel{display:flex;flex-direction:column;gap:6px}.catsel select{font:inherit;font-size:16px;font-weight:600;padding:12px 14px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+@media (max-width:420px){.hero .big{font-size:30px}.panel{padding:14px}}
+/* ===== tampilan bersih ===== */
+body{font-size:16px;line-height:1.6;padding-block:28px 64px}
+.wrap{gap:20px}
+h1{font-size:24px}
+.sub{font-size:14px;margin-top:4px}
+.hero{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 18px;gap:12px 24px}
+.stats{gap:32px}
+.stats dt{font-size:12px;font-weight:500;letter-spacing:.02em}
+.stats dd{font-size:28px}
+.total{height:4px}
+.catsel label{font-size:12px;font-weight:500}
+.catsel select{border-radius:12px;min-height:52px;font-size:17px;background-color:var(--surface)}
+.panel{border:0;border-radius:18px;padding:22px;gap:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 0 0 1px var(--line)}
+.panel-head h2{font-size:22px}
+.tabs{gap:8px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 14px;font-size:15px}
+.controls{gap:12px 20px;color:var(--muted)}
+.card{background-image:none;background-color:var(--surface2);border:0;border-radius:18px;min-height:300px;padding:36px 22px;gap:14px}
+.card .q{font-size:clamp(40px,12vw,64px)}
+.card .q.mean{font-size:clamp(28px,8vw,40px)}
+.card .a{background:transparent;padding:0;font-size:clamp(24px,6.5vw,32px);color:var(--accent)}
+.card .a.ko{font-size:clamp(34px,9vw,48px)}
+.card .hint{background:transparent;padding:0;font-size:13px}
+.rom{background:transparent;padding:0;font-size:clamp(17px,4.5vw,21px)}
+.spk{border:0;background:var(--surface);top:12px;right:12px}
+.rate{gap:12px}
+.rate .btn{min-height:54px;font-size:16px;border-radius:14px}
+.btn{border-radius:12px}
+.row{padding:14px 4px}
+.row .w{font-size:20px}
+.row .m{font-size:16px}
+.opt{border-radius:12px;min-height:54px}
+.fb{background:var(--surface2)}
+details.how{border:0;background:transparent;padding:0;color:var(--muted)}
+details.how summary{font-size:14px;font-weight:500}
+.foot{border-top:1px solid var(--line);padding-top:16px;gap:10px 20px;font-size:13px}
+.foot .btn{font-size:13px;min-height:36px;padding:6px 12px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Hafalan Korea per Situasi</h1>
+      <p class="sub">3104 kosakata EPS-TOPIK dari 800 Kosa Kata dan Vitamin Kosakata, dikelompokkan ke 39 kategori situasi</p>
+    </div>
+    <div class="seg" role="group" aria-label="Bagian">
+      <button data-act="view" data-v="vocab" id="vv" aria-pressed="true">Kosakata</button>
+      <button data-act="view" data-v="num" id="vn" aria-pressed="false">Angka &amp; satuan</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SETS = [[["책","Buku"],["달력","Kalender"],["의자","Kursi"],["책상","Meja"],["문","Pintu"],["창문","Jendela"],["반친구","Teman sekelas"],["선생님","Guru"],["시계","Jam"],["연필","Pensil"],["지우개","Penghapus"],["칠판","Papan tulis"],["보다","Melihat"],["읽다","Membaca"],["쓰다","Menulis, pahit, memakai"],["듣다","Mendengar"],["가다","Pergi"],["자다","Tidur"],["먹다","Makan"],["만나다","Bertemu"],["알다","Tahu"],["모르다","Tidak tahu"],["대답하다","Menjawab"],["괜찮다","Tidak apa-apa"],["감사하다","Terimakasih"],["죄송하다","Maaf"],["이야기하다","Berbicara"],["안녕하세요","Hallo/slmt siang,sore,malam"],["책을 펴세요","Bukalah buku"],["책을 덮으세요","Tutuplah buku"],["반 친구","Teman sekelas"],["공책","Buku tulis"],["볼펜","Bolpen"],["필통","Kotak pensil"],["보세요","Lihatlah"],["들으세요","Dengarlah"],["따라하세요","Ikutilah"],["읽으세요","Bacalah"],["쓰세요","Tulislah"],["이야기하세요","Ceritakanlah"],["대답하세요","Jawablah"],["괜찮아요","Tidak apa - apa"],["축하합니다","Selamat"]],[["사람","Orang"],["나라","Negara"],["주부","Ibu rumah tangga"],["목수","Tukang kayu"],["기술자","Teknisi"],["점원","Pelayan toko"],["인사를 하다","Memberi salam"],["예절","Etika"],["자신","Diri sendiri"],["어린","Anak - anak"],["친하다","Akrab"],["저음","Pertama kali"],["지위","Jabatan"],["높다","Tinggi"],["한국","Korea"],["중국","China"],["오다","Datang"],["의사","Dokter"],["경찰관","Polisi"],["소방관","Petugas pemadam"],["학생","Murid"],["농부","Petani"],["어부","Nelayan"],["회사원","Karyawan Perusahaan"],["회사","Perusahaan"],["식당","Kantin"],["미용실","Salon"],["시장","Pasar"]],[["있다","Ada"],["없다","Tidak ada"],["할아버지","Kakek"],["할머니","Nenek"],["아버지","Ayah"],["어머니","Ibu"],["동생","Adik"],["오빠","Kakak laki-laki(utk adk prpn)"],["형","Kakak laki-laki(utk adk laki)"],["언니","Kakak prpn (utk adk prpn)"],["누나","Kakak prpn (utk adk laki)"],["아들","Anak laki-laki"],["딸","Anak perempuan"],["예쁘다","Cantik"],["키가 크다","Badan tinggi"],["키가 작다","Badan pendek"]],[["일어나다","Bangun"],["일하다","Bekerja"],["쉬다","Istirahat"],["마시다","Minum"],["저녁","Petang"],["오전","Pagi (am)"],["오후","Siang (pm)"],["내일","Besok"],["어제","Kemarin"],["밤","Malam"],["오늘","Hari ini"],["무슨 요일","Hari apa"],["몇 월","Bulan berapa"],["며칠","Tanggal berapa"],["몇 살","Berapa umurnya"],["았/었","Penanda lampau"],["주말","Akhir pekan"],["작년","Tahun lalu"],["올해","Tahun ini"],["내년","Tahun depan"],["다음 달","Bulan depan"],["이번 달","Bulan ini"],["지난주","Minggu lalu"],["공부하다","Belajar"]],[["개","Buah (satuan)"],["송이","Tangkai (satuan)"],["통","Kantong (satuan)"],["병","Botol (satuan)"],["잔","Gelas/cangkir (satuan)"],["그릇","Mangkuk (satuan)"],["수박","Semangka"],["물","Air"],["주스","Jus"],["빵","Roti"],["아이스크림","Es krim"],["벌","Setel (satuan)"],["컬레","Pasang (satuan)"],["대","Unit (satuan)"],["분","Satuan orang (Sopan)"],["마리","Ekor (satuan)"],["인근","Tetangga terdekat"],["송이","Tangkai ----- Untuk benda"],["통","Berapa lama?"],["병","Botol ------ Untuk kemasar"],["잔","Gelas ----- Contohnya sepe"],["그릇","Mangkok ----- Untuk makz"],["벌","Tidak ada orang"],["명","Orang ----- Untuk orang (n"],["분","Orang ----- Untuk orang tu"],["마리","Ekor ----- Untuk hewan ser"],["갑","Bungkus ----- Contohnya"],["어느 나라","Negara mana"],["뭐 드릴까요?","Mau pesan apa?"],["어떻게 가요?","Bagaimana cara pergi / N"],["나이가 어떻게 되세요?","Berapa usianya?"],["시간이 얼마나 걸려요?","Berapa lama?"],["거리가 얼마나 돼요?","Berapajaraknya?"],["어서 오세요","Selamat datang/Silahkan n"],["아무도","Tidak ada orang"],["아무리","Bagaimanapun"],["아무것도","Apapun"],["아무데나","dimanapun"],["몇 분이세요?","Berapa orang"]],[["아짐을 먹다","Makan pagi"],["집에 가다","Pergi kerumah"],["지금","Sekarang"],["점심","Siang"],["출근하다","Berangkat kerja"],["퇴근하다","Pulang kerja"],["여자","Perempuan"],["남자","Laki - laki"],["남편","Suami"],["혼자","Sendiri"],["명","Orang"],["도서관","Perpustakaan"],["백화점","Mall"],["조래방","Tempat Karaoke"],["영화관","Bioskop"],["게임하다","Bermain game"],["산책하다","Jalan - jalan"],["쇼핑하다","Berbelanja"],["책을 읽다","Membaca buku"],["영화를 보다","Menonton film"],["음식을 만들다","Membuat makanan"],["친구를 만나다","Bertemu teman"],["똑똑하다","Pintar"],["활발하다","Ceria"],["양전하다","Pendiam"],["부지런하다","Rajin"],["이번 주","Minggu ini"],["다음 주","Minggu depan"],["주중","Hari aktif"],["일과","rutinitas"],["씻다","membasuh"],["아침을 먹다","sarapan"],["회사에 가다","pergi ke perusahaan"],["운동하다","olahraga"],["점심을 먹다","makan siang"],["집에 오다","datang kerumah"],["장을 보다","berbelanja"],["요리하다","memasak"],["저녁을 먹다","makan malam"],["커피를 마시다","minum kopi"],["편의점","toko 24 jam"],["텔레비전을 보다","menonton tv"],["전화하다","menelpon"],["새벽","subuh"],["아침","pagi"],["많다","banyak"],["살다","tinggal"],["멋있다","keren"],["가족","keluarga"],["부인","istri"],["날씬하다","kurus"],["뚱뚱하다","gemuk"],["재미있다","menarik"],["친절하다","ramah/baik hati"],["날짜","tanggal"],["요일","Hari"],["지난달","bulan lalu"],["공원","taman"],["서점","toko buku"],["외국인주민통역상담지원센터","Pusat"],["생활","Kehidupan"],["-지요","-kan"],["-네요","Wah-"],["-지 않다","Tidak -"]],[["슈퍼마켓","Supermarket"],["도구","Peralatan"],["린스","Conditioner"],["샴푸","Sampo"],["비누","Sabun"],["치약","Pasta gigi"],["수건","Handuk"],["면도기","Alat cukur"],["휴지","Tisu toilet"],["컵","Gelas"],["여권","Paspor"],["우산","Payung"],["열쇠","Kunci"],["가방","Tas"],["지갑","Dompet"],["넣다","Memasukan"],["돈 (헌금)","Uang"],["값 (가격)","Harga"],["(값을) 깜다","Menawar"],["포장하다","Membungkus"],["바꾸다","Menukar"],["만들다","Membuat"],["치마","rok"],["바지","Celana"],["티셔츠","Kaos"],["잠바","Jaket"],["운동화","Sepatu olahraga"],["구두","Sepatu pantofel"],["슬리퍼","Sandal"],["장화","Sepatu boots"],["목도리","Syal"],["모자","Topi"],["넥타이","Dasi"],["안경","Kacamata Minus"],["선글라스","Kacamata"],["주세요","Berilah"],["얼마예요","Berapa"],["뭘 드릴까요","Pesan apa"],["이것 / 이게","Ini"],["저것 /저게","Itu"],["그것 /그게","Itu"],["지폐","Uang kertas"],["가격","Harga"],["싸다","Murah"],["비싸다","Mahal"],["환불하다","Meretur"],["현금","Uang tunai"],["(으)로","Ke"],["그러면","Kalau begitu"],["시간","Waktu"],["그런데","Tapi/Ngomong-omong"],["같이","Bersama"],["과일","buah"],["식료품","bahan makanan"],["사과","apel"],["포도","anggur"],["라면","mie"],["과자","makanan ringan"],["우유","susu"],["돈(현금)","uang"],["동전","uang logam"],["신용카드","kartu kredit"],["(값을) 깎다","memotong harga"],["커피숍","kedai kopi"],["싸다(포장하다)","membungkus"]],[["메뉴","Menu"],["숨가락","Sendok"],["좋아하다","Menyukai"],["정말","Sangat"],["공기","Mangkuk"],["인분","Porsi"],["놀다","Bermain"],["손님","Tamu"],["하지만","Tetapi-"],["계속","Terus menerus"],["그치다","Berhenti"],["이따","Nanti"],["앉다","Duduk"],["시키다","Memesan (makanan)"],["맛있다","Enak"],["맛없다","Tidak enak"],["맵다","Pedas"],["달다","Manis"],["짜다","Asin"],["싱겁다","Hambar"],["쓰다","Pahit"],["시다","Asam"],["주로/보통","Biasanya"],["가끔","Jarang"],["간단하다","sederhana"],["늦다","terlambat"],["빠르다","cepat"],["복잡하다","rumit/Ramai"],["편하다","nyaman"],["메뉴판","daftar menu"],["반찬","lauk pauk"],["배달하다","mengantar"],["고르다","memilih"],["시키다(주문하다)","memesan"],["숟가락","sendok"],["젓가락","sumpit"],["자리가 있다","ada tempat"],["식탁","Meja makan"],["직접","Langsung"],["불","Api"],["너무","Sangat"],["무섭다","Takut"],["돼지고기","Daging Babi"],["양고기","Daging kambing"],["마늘","Bawang putih"],["감자","Kentang"],["끊이다","Merebus"],["튀기다","Menggoreng"],["귀찮다","Malas"],["흘리다","Mengeluarkan"],["기운","Stamina"],["인삼","Ginseng"],["재료","Bahan"],["여러분","Anda sekalian"],["빠지지 않다","Tidak terlewatkan"],["바로","Langsung"],["산모","Ibu hamil"],["낳다","Melahirkan"],["은혜","Jasa"],["기억하다","Mengingat"],["제외하다","Kecuali"],["놓다","Meletakan"],["각자","Masing-masing"],["접시","Piring"],["덜다","Mengumpulkan"],["적당하다","Secukupnya"],["식용유","Minyak sayur"],["따로","Secara terpisah"],["잘됐다","Ide bagus"],["-(으)ㄴ","Yang"],["-지만","Tapi"],["모두","Semua"],["계절 음식","makanan musiman"],["뜨겁다","panas"],["차다/차갑다","dingin"],["삼계탕","sup ayam gingseng"],["냉면","mie dingin"],["여름 음식","makanan musim panas"],["겨울 음식","makanan musim dingin"],["팥죽","bubur kacang merah"],["군고구마","ubi bakar"],["재료 및 조리법","bahan dan cara masak"],["고기","daging"],["생선","ikan"],["채소","sayuran"],["소고기","daging sapi"],["닭고기","daging ayam"],["파","daun bawang"],["양파","bawang bombay"],["당근","wortel"],["끓이다","merebus"],["삶다","merebus"],["굽다","membakar/memanggang"],["볶다","menumis"]],[["건물","Bangunan"],["지하","Bawah tanah"],["층","Lantai"],["옥상","Atap"],["엘리베이터","Lift"],["계단","Tangga"],["들어오다","Masuk (Mendatangi)"],["돌아오다","Kembali (Mendatangi)"],["쪽","Arah"],["빨리","Cepat"],["잠깐만","Sebentar"],["자리","Tempat duduk"],["우체국","Kantor pos"],["근처","Sekitar"],["사거리","Perempatan"],["약국","Apotik"],["밖","Luar"],["건너편","Seberang"],["가운데(중간)","Tengah"],["육교","Jembatan Penyeberangan"],["이정표","Rambu jalan"],["신호등","Rambu-rambu lalu lintas"],["흰단보도","Zebra cross"],["길","Jalan"],["도로","Jalan raya"],["우회전","Belok kanan"],["좌회전","Belok kiri"],["똑바로","Lurus"],["유턴","Memutar"],["-(으)세요","Silahkan/ -lah"],["들어가다","Pergi masuk"],["돌아가다","Pergi kembali"],["냄비","panci"],["다리미","setrika"],["밥","nasi"],["위치","Lokasi"],["위","Atas"],["아래","Bawah"],["앞","Depan"],["뒤","Belakang"],["오른쪽","Kanan"],["왼쪽","Kiri"],["옆","Samping"],["사이","Antara (dua benda)"],["가운데","Tengah"],["맞은편","Seberang"],["바쁘다","Sibuk"],["한가하다","Senggang"],["가깝다","Dekat"],["멀다","Jauh"],["내려가다","Pergi turun"],["내려오다","datang turun"],["올라가다","Pergi naik"],["올라오다","datang naik"],["나가다","Pergi keluar"],["나오다","datang keluar"],["좋다","bagus, baik"]],[["버스","Bus"],["타다","Naik"],["시외/고속버스","Bus Ekspress"],["고속열차","Kereta cepat"],["버스터미널","Terminal bus"],["택시 승강장","Pemberhentian taksi"],["지하철역","Satasiun subway"],["여객터미널 (선착장)","Pelabuhan"],["걸어오다","Berjalan"],["정도","Sekitar"],["출퇴근 시간","Jam sibuk"],["차가 막히다","Macet"],["걸리다","Memakan (waktu)"],["타고 가다","(Pergi) naik"],["타고 오다","(datang) naik"],["걸어가다","Pergi berjalan"],["걸어오다","Datang berjalan"],["내리다","Turun"],["갈아타다/환승하다","Transit"],["지나다","Melewati"],["방법","Cara"],["교통비","Biaya Transportasi"],["결제하다","Membayar"],["교통수단","Jenis transportasi"],["구입하다","Membayar"],["중전하다","Mengisi ulang"],["매점","Agen Tiket"],["중전기","Mesin isi ulang"],["올려농다","Meletakan"],["금액","Jumlah"],["선택하다","Memilih"],["(이)나","Atau"],["몇 번","Nomor berapa"],["어떻게 가요?","Naik apa?"],["하지만","Tapi"],["-부터","Dari"],["-까지","Sampai"],["얼마나 걸려요","Memakan waktu"],["얼마나 돼요","Berapajaraknya?"],["교통","transportasi"],["마을버스","bus pedesaan"],["시내버스","bus dalam kota"],["택시","taxi"],["기차","kereta api"],["지하철","kereta bawah tanah"],["기차역","stasiun kereta"],["공항","bandara"],["퇴근 시간","jam pulang kerja"],["걷다","jalan kaki"]],[["여보세요","Halo"],["가구","Mebel"],["과장님","Kepala Bagian"],["휴대전화","HP"],["스마트폰","Smartphone"],["전화가 오다","Telepon masuk"],["통화하다","Berbicara di telepon"],["전화를 바꾸다","Mengalihkan"],["전화를 끊다","Menutup telepon"],["통화 중이다","Sedang menelepon"],["켜다","Menghidupkan"],["끄다","Mematikan"],["문자","kalimat/SMS"],["보내다","Mengirim"],["확인하다","Memeriksa"],["귀엽다","Imut"],["편리하다","Nyaman"],["대부분","Sebagian besar"],["외국인등록번호","Nomor ID"],["검색 엔진","Mesin pencarian"],["회원 탈퇴","Menutup akun"],["아이디","ID"],["전화","telepon"],["전화를 걸다","membuat panggilan"],["문자를 보내다","mengirim SMS"],["전화를 잘못 걸다","salah sambung"],["비밀번호","pasword"],["화상 채팅","video chatting"],["회원 가입","mendaftar anggota"],["인터넷","internet"]],[["날씨가 좋다","Cuacanya bagus"],["날씨가 나쁘다","Cuacanya buruk"],["줍다","Dingin"],["봄","Musim semi"],["여름","Musim panas"],["가을","Musim gugur"],["겨울","Musim dingin"],["참","Sangat"],["잘","Dengan baik"],["맞다","Benar"],["너무","Sangat/terlalu"],["아주","Sangat"],["가장(제일)","Paling"],["특히","Khususnya"],["요즘","Akhir-akhirini"],["날씨","cuaca"],["비가 오다","hujan"],["눈이 오다","turun salju"],["바람이 불다","berangin"],["맑다","cerah"],["흐리다","mendung"],["따뜻하다","hangat"],["덥다","panas"],["시원하다","sejuk"],["기쁘다","merasa gembira"],["독서하다","membaca"],["낚시하다","memancing"],["사진을 찍다","memotret"],["춤을 추다","menari"],["축구하다","sepak bola"],["농구하다","bermain basket"],["교육을 신청하다","mendaftar pelatihan"],["이용하다","menggunakan"],["교육을 받다","menerima pelatihan"],["기온","Suhu"],["영상","di atas 0*"],["영하","di bawah 0*"],["습도","kelembapan"],["최고기온","suhu maksimum"],["최저기온","suhu minimum"],["기온이 높다","suhunya tinggi"],["기온이 낮다","suhunya rendah"],["기온이 올라가다","suhunya naik"],["기온이 내려가다","suhunya turun"],["습하다","lembab"],["건조하다","kering"],["도시의 특성","ciri-ciri khusus kota"],["인구가 많다","penduduknya banyak"],["한적하다","sepi/sunyi"],["교통이 편리하다","transportasinya nyaman"],["시끄럽다","berisik"],["조용하다","tenang"],["공기가 맑다","udaranya bersih"],["유명하다","terkenal"],["친절하다","ramah"],["인구가 적다","penduduknya sedikit"],["큰일","Masalah besar"]],[["기분이 좋다","Perasaannya senang"],["기분이 나쁘다","Perasaannya buruk"],["슬프다","Sedih"],["즐겁다","Lega"],["신나다","Bersemangat"],["상쾌하다","Merasa segar"],["행복하다","Bahagia"],["피곤하다","Capek"],["졸리다","Ngantuk"],["외롭다","Kesepian"],["우울하다","Depresi"],["계절","Musim"],["-아서/어서","Karena"],["-네요","Wah"],["그래서","Oleh karena itu"]],[["영화","Film"],["다","Semua"],["코미디 영화","Film komedi"],["멜로 영화","Film romantis"],["액션 영화","Film Aksi"],["공포 영화","Film Horor"],["시간이 있다","Ada waktu"],["시간이 없다","Tidak ada waktu"],["약속이 있다","Ada janji"],["약속이 없다","Tidak ada janji"],["일이 많다","Banyak kerjaan"],["일이 적다","Kerjaan sedikit"],["재미없다","Tidak menarik"],["취미","Hobi"],["자주","Sering"],["항상/늘","Selalu"],["여행하다","Berwisata"],["등산하다","Naik gunung"],["외국어","Bahasa asing"],["배우다","Belajar"],["콘서트","Konser"],["운동 경기","Pertandingan olahraga"],["음악","Musik"],["기타를 치다","Bermain gitar"],["매일","Setiap hari"],["노래를 부르다","Menyanyi"],["죽구 동호회","Klub sepakbola"],["등산 동호회","Klub Hiking"],["사진 동호회","Klub fotografi"],["요리 동호회","Klub masak"],["야구하다","Bermain baseball"],["수영하다","Berenang"],["테니스를 치다","Bermain tenis"],["배드민턴을 치다","badminton"],["볼링을 치다","Bermain bowling"],["골프를 치다","Bermain golf"],["스케이트를 타다","Naik Skate"],["스키를 타다","Naik ski"],["자전거를 타다","Naik sepeda"],["지역","Daerah"],["각","Masing-masing/setiap"],["복시관","Pusat komunitas"],["외국인근로자센터","Pusat"],["외국인력지원센터","Pusat bantuan"],["다문화지원센터","Pusat Informasi"]],[["도","Pulau"],["바다","Laut"],["아름답다","Indah"],["강","Sungai"],["섬","Kepulauan"],["온전","Pemandian air panas"],["민속존","Kampung adat"],["놀이공원","Taman Hiburan"],["드라마 촬영지","Tempat syuting"],["경치","Pemandangan"],["호텔","Hotel"],["콘도","Kondominium"],["펜션","Villa"],["유스호스텔","Youth Hostel"],["비행기","Pesawat"],["이번","Kali ini"],["사다","Membeli"],["숙소","Penginapan"],["계획하다","Merencanakan"],["준비하다","Memersiapkan"],["짐을 싸다","Packing"],["출발하다","Berangkat"],["도착하다","Sampai"],["짐을 풀다","Mengeluarkan bawaan"],["박물관","Museum"],["관람하다","Mengunjungi"],["축제","Festival"],["구경하다","Berjalan-jalan"],["기념품","Sowenir"],["정보","Informasi"],["관광지","Tempat wisata"],["(으)ㄹ 거예요","Akan"],["아/어 봐요","Mencoba"],["아/어 보세요","Cobalah"],["아/어 봤어요","Sudah Mencoba"],["벌써","Pernah"],["산","gunung"],["동굴","goa"],["폭포","air terjun"],["호수","danau"],["유적지","situs bersejarah"],["민속촌","taman mini budaya"],["온천","pemandian air panas"],["여관","penginapan"],["민박","home stay"],["여행을 계획하다","merencanakan wisata"],["기념품을 사다","membeli souvernir"],["묵다","menginap"]],[["여기","sini"],["저기","situ"],["거기","sana"],["어디","mana"],["화장실","toilet"],["집","rumah"],["기숙사","Asrama"],["세탁소","tempat laundry"],["마트","swalayan"],["회사","perusahaan"],["장소","tempat"],["물건","barang"],["거울","cermin"],["화장품","kosmetik"],["사무실","kantor"],["가족사진","foto keluarga"],["빗","sisir"],["헤어드라이어","pengering rambut"],["베개","bantal"],["이불","selimut"],["저렴하다","Terjangkau"],["얻다","Memilih"],["규칙","Peraturan"],["사용하다","Menggunakan"],["세탁실","Laundry"],["외부인","Warga asing"],["데리고 오다","Membawa masuk"],["조리 기구","Alat masak"],["외줄하다","Keluar"],["줄입문","Pintu keluar masuk"],["닫다","Menutup"],["시설물","Fasilitas"],["파손되다","Rusak"],["즉시","Segera"],["관리인","Pengelola"],["보고하다","Melapor"],["룸메이트","Teman sekamar"],["지저분하다","Jorok"],["휴게실","Restroom"],["아무도 없다","Tidak ada orang"],["뻔하다","Berakibat"],["선풍기","Kipas"],["플러그","Colokan"],["뽑다","Mencabut"],["형태","Penginapan"],["독립적","Mandiri"],["빌딩형","Bentuk bangunan"],["주택","Perumahan"],["단독","Single"],["세대","Rumah tangga"],["구조로 되다","Dibangun"],["각","Masing-masing"],["원룸","Satu ruang"],["최소하다","Minimalis"],["설비","Fasilitas"],["갖추다","Mencakup"],["고시원","Kos-kosan"],["얻다","Menerima"],["항상","Selalu"],["아끼다","Menghemat"],["(으)브시다","Tolong/Ayo"],["그렇게","Seperti itu"],["(《-라고 하다","Menyuruh"],["그럼요","Tentu saja"],["-는 동안","Selama"],["방","kamar"],["복도","lorong"],["출입문","pintu keluar masuk"],["샤워실","kamar mandi"],["냉난방기","pendingin dan pemanas udara"],["냉방","pendingin ruangan"],["에어컨","ac"],["전기난로","heater"],["전기장판","selimut listrik"],["스위치","saklar"],["난방","penghangat ruangan"],["스위치를 켜다","menyalakan saklar"],["스위치를 끄다","mematikan saklar"],["플러그를 꽂다","menancapkan colokan"],["플러그를 뽑다","mencabut colokan"]],[["청소하다","Membersihkan"],["쓸다","Menyapu"],["먼지","Debu"],["정돈되어 있다","Tertata rapi"],["청소기","Vaccum cleaner"],["먼지를 떨다","Membersihkan debu"],["쓰레기","Sampah"],["도구","Alat"],["빗자루","Sapu"],["이따가","Nanti"],["앞으로","Lain kali"],["집안일","Pekerjaan rumah"],["밥을 하다","Menanak nasi"],["밥솔","Rice cooker"],["주방세제","Sabun cuci piring"],["빨래하다","Mencuci baju"],["세탁기","Mesin cuci"],["빨래를 널다","Menjemur pakaian"],["빨래를 걷다","Mengangkat jemuran"],["옷을 다리다","Menyeterika"],["옷을 개다","Melipat pakaian"],["세탁세제","Sabun detergen"],["종량제","Pemilahan"],["실제 배줄량","Volume"],["드르다","Berbeda"],["부관하다","Memisah"],["제도","Sistem"],["지정되다","ditentukan"],["규격","Standar"],["판매하다","Memasarkan"],["담다","Mengisi"],["제외하다","Pengecualian"],["재활용","daur ulang"],["전국적","Nasional"],["실시되다","Memperluas"],["음식물","Makkananminuman"],["형광등","Lampu"],["건전지","Baterai"],["빼다","Mengeringkan"],["종류","Jenis"],["규격","Ukuran"],["대형","Ukuran besar"],["분리하다","Menyortir"],["종이","Kertas"],["빈병","Aluminium"],["(으)ㄹ 게요","Akan"],["는 것","Berfungsi membendakan"],["한국건설","Konstruksi Korea"],["잠깐","Sebentar"],["통화 후","Setelah telepon"],["곧","Segera"],["약속하다","Berjanji"],["지키다","Mematuhi"],["어기다","Melanggar"],["방문하다","Berkunjung"],["안내를 받다","Menerima informasi"],["가르치다","Mengajar"],["잠시","Sebentar"],["필요하다","Butuh"],["청소하다","Bersih-bersih"],["찾다","Mencari"],["금방","Langsung"],["상을 차리다","Menyiapkan meja"],["준비하다","Mempersiapkan"],["장만하다","Menyiapkan hidangan"],["상을 치우다","Membereskan meja"],["나누다","Kegiatan"],["집들이","Syukuran rumah baru"],["결혼하다","Menikah"],["가능하다","memungkinkan"],["불가능하다","tidak memungkinkan"],["다르다","berbeda"],["이사하다","Pindah"],["세제","Detergen"],["인기","Makna"],["거품","Busa"],["생기다","Muncul"],["처럼","Seperti"],["많이","Banyak"],["부자","Orang kaya"],["술술","Lancar"],["풀리다","Membuka"],["물어보다","Menanyakan"],["어울리다","Cocok"],["화분","Vas bunga"],["장식 용품","Barang rumah tangga"],["신혼부부","Pasangan suami istri"],["수저","Alat makan"],["어떻게 오셨어요","Ada yang bisa"],["그런데","Tapi/ Ngomong-omong"],["다 됐어요","Sudah selesai"],["청소를 하다","bersih-bersih"],["더럽다","kotor"],["깨끗하다","bersih"],["어지럽다","berantakan"],["정리하다","merapikan"],["청소 도구","peralatan bersih-bersih"],["닦다","mengelap"],["걸레","kain lap"],["휴지통","tempat sampah"],["밥을 하다(짓다)","menanak nasi"],["프라이팬","penggorengan"],["설거지를 하다","mencuci piring"],["밥솥","rice cooker"],["약속을 하다","berjanji"],["약속을 지키다","menepati janji"],["약속을 어기다","mengingkari janji"],["방문을 하다","mengunjungi"],["안내하다","menginformasikan"],["기다리다","menunggu"],["초대하다","mengundang"],["집을 찾다","mencari rumah"],["마중 나가다","pergi menjemput"],["배웅하다","mengantar"]],[["건너가다","Menyeberang"],["길","Jalan raya"],["무단 횡단하다","Menyeberang"],["다치다","Terluka"],["표지판","Papan tanda"],["그냥","Cuma"],["조심하다","Hati-hati"],["횡단보도","Zebra cross"],["음식물 반입 금지","Dilarang"],["휴대전화 사용 금지","Dilarang"],["곳","Tempat"],["몰라요","Tidak tahu"],["공연장","Gedung opera"],["버스 정류장","Halte bus"],["구역","Area"],["벌금","Denda"],["벌다","Menyimpan"],["행동","Kegiatan"],["뛰어다니다","Mondar-mandir"],["공중전화","Telepon umum"],["주차장","Tempat parkir"],["비상구","Pintu darurat"],["지하철역","Stasiun subway"],["택시 정류장","Pemberhentian taksi"],["에스컬레이터","Eskalator"],["자동차 전용","Jalur mobil"],["노약자석","Tempat duduk khusus"],["이런","Seperti ini"],["좌석","Tempat duduk"],["노약자","orang Kebutuhan khusus"],["장애인","Difabel/cacat"],["임산부","Ibu hamil dan menyusui"],["어린","Anak-anak"],["비워 두다","Mengosongkan"],["금지","larangan"],["금연","dilarang merokok"],["실내 정숙","area tenang"],["출입 금지","dilarang masuk"],["접근 금지","dilarang mendekat"],["무단 횡단 금지","dilarang menyeberang"],["주차 금지","dilarang parkir"],["사진 촬영 금지","dilarang memotret"],["과속 금지","dilarang mengebut"],["담배를 피우다","merokok"],["침을 뱉다","meludah"],["떠들다","berteriak"],["새치기를 하다","memotong antrian"],["쓰레기를 버리다","membuang sampah"],["손대다","menyentuh"],["자리를 차지하다","menyerobot t4 duduk"],["어휘 높임","bahasa hormat"],["계시다","tinggal"],["잡수시다/드시다","minum/ makan"],["주무시다","tidur"],["말씀하시다","berbicara"],["편찮으시다","sakit"],["돌아가시다","meninggal"],["드리다","memberi"],["생활 예절","etika sehari-hari"],["다리를 떨다","menggetarkan kaki"],["자리를 양보하다","menawarkan tempat"],["허리를 숙이다","membungkukan pinggang"],["동물료","Hewan"],["식물류","Tanaman"],["폭발성","Mudah meledak"],["가연성","Mudah terbakar"],["금","Emas"],["은","Perak"],["귀금속","Logam mulia"],["항공권","Tiket pesawat"],["잃어버리다","Hilang"],["얼마나 걸릴까요?","Berapa lama?"],["(으)십시오","Silahkan"],["려고 하다","Bermaksud akan"],["(으)로","Dengan/ke"],["전혀","Sama sekali"]],[["어른","Orang tua"],["처음","Pertama kali"],["걱정되다","Khawatir"],["몇 가지","Beberapa"],["물어보다","Bertanya"],["선물","Hadiah"],["보통","Biasanya"],["음료수","Minuman"],["선물하다","Menghadiahi"],["성함","Nama (sopan)"],["연세","Umur (sopan)"],["새로","Baru"],["다녀오다","Pulang"],["반장님","Mandor"],["회의","Rapat"],["그릇","Mangkuk"],["놓다","Meletakkan"],["예절","ktika"],["잘 모르다","Tidak tahu"],["고생하다","Menderita"],["소리","Suara"],["신다","Memakai"],["떨다","Menggoyangkan"],["꼬다","Menyilangkan"],["들다","Mengangkat"],["숙이다","Membungkukkan"],["양보하다","Mempersilakan"],["벗다","Melepas"],["인사하다","Memberi salam"],["당황하다","Tersinggung"],["나이","Umur"],["실례되다","Kasar"],["마치다","Menyelesaikan"],["주고받다","Memberi dan menerima"],["행동","Tindakan"],["알아보다","Mencari tahu"],["건강하다","Sehat"],["어떤","Yang bagaimana"],["예의","Etika"],["짜증을 나다","Emosi"],["다들","Semua orang"],["조금씩","Sedikit lebih"],["배려하다","Peduli"],["반말하다","Berbicara kasar"],["존댓말하다","Berbicara sopan"],["칭찬하다","Memiji"],["피해를 주다","Menyakiti hati"],["신경 쓰다","Sensitif"],["공공장소","Tempat umum"],["의견","Perasaan"],["태도","sikap"],["예의가 있다","punya sopan santun"],["예의가 없다","tidak punya sopan santun"],["반말을 하다","berbicara bahasa kasar"],["존댓말을 하다","berbicara bahasa sopan"],["존중하다","menghormati"],["함부로 하다","bertindak semaunya"],["불쾌하다","merasa tidak senang"],["무시하다","mengabaikan"]],[["가르치다","Mengajari"],["학원","Lembaga"],["다니다","Pergi"],["강의","Kursus"],["단어","Kosakata"],["발음","Pengucapan"],["갔다 오다","Pulang"],["자동차 정비","Memperbaiki mobil"],["나중","Nanti"],["일을 구하다","Mencari kerja"],["도움","Bantuan"],["비슷하다","Mirip"],["이해하다","Memahami"],["신정하다","Mendaftar"],["교실","Ruang kelas"],["자격증","Lisensi"],["끝나다","Selesai"],["내다","Membayar"],["동안","Selama"],["초급","Kelas awal"],["중급","Kelas menengah"],["고급","Kelas akhir"],["무료","gratis"],["매주","Setiap minggu"],["자격","Syarat/kompetensi"],["조건","Kondisi"],["확인하다","Mengecek"],["인적사항","Data pribadi"],["참여하다","Menghadiri"],["역사","Sejarah"],["어떻게","Bagaimana"],["면서","Sambil"],["(으)ㄹ 것 같다","Sepertinya akan"],["공부","pelajaran"],["쉽다","mudah"],["어렵다","sulit"],["사전을 찾다","mencari dikamus"],["복습하다","mengulas"],["예습하다","meninjau"],["따라 하다","mengikuti"],["교육","pelatihan"],["과정","kurikulum"],["수업","pelajaran"],["과목","mata pelajaran"],["기관","lembaga"],["일정","jadwal"],["개강","awal semester"],["종강","akhir semester"]],[["신자","Penganut"],["부모님","Orangtua"],["천주교","Katolik"],["사원","Masjid"],["스님","Biksu"],["목사님","Pastur"],["신부님","Pendeta"],["이맘","Imam"],["예배를 드리다","Melakukan"],["믿다","Percaya"],["예불을 드리다","Melakukan"],["미사를 드리다","Misa"],["찬불가/성가","Puji-pujian"],["불전/헌금","Uang sedekah"],["성지 순례를 가다","Naik haji"],["코란","Al-Ouran"],["등산","Naik gunung"],["소원","Harapan"],["벌다","Mengumpulkan"],["행사","Acara"],["석가탄신일","Waisak"],["부처님","Sang Budha"],["태어나다","Lahir"],["기념하다","Memperingati"],["음력","Kalender China"],["정하다","Menentukan"],["국가 공휴일","Libur nasional"],["등","Lampion"],["매달다","Menggantungkan"],["밝히다","Menyalakan"],["현재","Akhir-akhir ini"],["처럼","Seperti/mirip"],["즐기다","Merayakan"],["아이","Anak-anak"],["부활절","Paskah"],["부활하다","Reinkarnasi"],["달갈","Telur paskah"],["그림을 그리다","Melukis"],["서로","Saling"],["생명","Kehidupan"],["의미하다","Bermakna"],["뜻으로","Berarti"],["신성하다","Suci"],["해","Matahari"],["종교","agama"],["불교","budha"],["기독교","kristen"],["이슬람교","islam"],["천주교(가톨릭)","Katolik"],["절","kuil"],["사원(모스크)","masjid"],["교회","gereja (Kristen)"],["성당","gereja (Katolik)"],["기도하다","berdoa"],["누가","Siapa"],["주에서","Diantara"],["고향","Kampung halaman"],["잘 다녀왔어요","Menikmati"],["오랜만에","Sekian lama"],["특별하다","Khusus"],["경험","Pengalaman"],["기대되다","Bersemangat"],["주석","Hari raya panen"],["연휴","Liburan tahunan"],["아직","Belum/masih"],["잘 모르겠다","Tidak tahu"],["못","Tidak bisa"],["행사하다","Mengadakan acara"],["전통 놀이","Permainan tradisional"],["체험","Pengalaman"],["친척","Kerabat"],["차례를 지내다","Ritual"],["보름달","Bulan purnama"],["노래","Lagu"],["가구","Perabotan"],["한국건설","Perusahaan konstruksi"],["인사","Salam"],["해","Tahun"],["모이다","Berkumpul"],["새해 복 많이 받으세요","Selamat"],["정월대보름","fest. Bulan purnama"],["새해","Tahun baru"],["뜨다","Terbit"],["곡식","Biji-bijian"],["짓다","Mengolah"],["말린","Kering"],["나물","Sayuran"],["땅콩","Kacang tanah"],["호두","Walnut"],["딱딱하다","Menumbuk"],["견과류","Kacang-kacangan"],["부스럼","Benjolan"],["수확하다","Memanen"],["쌀","Beras"],["대표적인","Khas"],["여성","Kaum perempuan"],["돌잔치","Perayaan ultah pertama"],["한테","Kepada"],["인형","Boneka"],["선물하다","Menghadiahkan"],["집들이","Syukuran rumah"],["어버이날","Hari orangtua"],["어린이날","Hari anak"],["휴지","Tisu"],["폐백을 드리다","Melakukan"],["진척","Kerabat"],["전통 혼례","Pernikahan tradisional"],["정첩장","Undangan pernikahan"],["죽의금","sumbangan sukacita"],["사진 촬영을 하다","Memotret"],["시작되다","Dimulai"],["먼저","Terlebih dahulu"],["입장하다","Masuk"],["미래","Masa depan"],["알아보다","Mengetahui"],["현대적인","Modern"],["그렇지만","Tetapi"],["모습","Bentuk"],["남아 있다","Masih tersisa"],["제사","Penghormatan leluhur"],["매년","Tiap tahun"],["모여","Berkumpul"],["간소화","Simple"],["제사상","Meja sesaji"],["전","Pancake"],["나물","Sayur"],["정성스럽게","Kombinasi"],["명절","Hari raya"],["장례","Pemakaman"],["장례식장","Tempat pemakaman"],["검은색","Warna gelap"],["대한","Tentang"],["목념","Berdukacita"],["절을 하다","Bersujud"],["장을 치르다","Prosesi pemakaman"],["-는 게 어때요","Bagaimana kalau"],["고 나서","Setelah"],["그렇군요","Begitu ya"],["대신","Sebagai gantiny"],["-라고 하다","Disebut dengan"],["기 위해","Untuk"],["인기가 있다","Populer"],["설날","tahun baru cina"],["한복을 입다","memakai hanbok"],["세배하다","sungkem tahun baru"],["덕담을 하다","memberi nasehat"],["덕담을 듣다","mendengarkan nasehat"],["세뱃돈","uang tahun baru"],["추석","hari raya panen"],["고향에 내려가다","pulang kampung"],["친척집에 가다","pergi kerumah kerabat"],["절하다","bersujud"],["성묘하다","berziarah"],["소원을 빌다","memohon harapan"],["특별한 날","hari istimewa"],["생일","ulang tahun"],["백일","100 hari kelahiran"],["돌","ulang tahun pertama"],["스승의 날","hari guru"],["결혼기념일","ulangtahun pernikahan"],["결혼 문화","budaya pernikahan"],["결혼식","upacara pernikahan"],["피로연을 하다","resepsi"],["신랑","pengantin pria"],["청첩장","undangan pernikahan"],["신부","pengantin wanita"],["하객","tamu undangan"],["주례","pemimpin upacara pernikahan"]],[["얼굴","Wajah"],["눈","Mata"],["코","Hidung"],["팔","Lengan"],["손목","Pergelangan tangan"],["손가락","Jari tangan"],["발목","Pergelangan kaki"],["몸","Badan"],["배","Perut"],["무릎","Lutut"],["발","kaki"],["설거지하다","Mencuci piring"],["맛","Rasa"],["유제품","Produk susu"],["설사를 하다","Diare"],["소화가 안 되다","Perut mual"],["토하다","Muntah"],["곤을 데다","Tangannya terkena luka"],["발목을 삐다","Pergelangan kaki"],["다리가 부러지다","Patah kaki"],["붕대","Perban"],["연고","Salep"],["파스","Koyo"],["반창고","Plester luka"],["소독약","Obat steril"],["안약","Obat tetes mata"],["영양제","Obat suplemen"],["알약","Obat kapsul"],["감기약","Obat flu"],["소화제","Obat sakit perut"],["진통제","Obat pereda nyeri"],["해열제","Obat demam"],["하루","Sehari"],["내복약","Resep obat"],["회","-Kali"],["용법","Aturan pakai"],["이상하다","Aneh"],["(으)ㄴ 후","Setelah"],["그리고","Lalu"],["-지 마세요","Jangan"],["아니에요","Bukan"],["이비인후과","Klinik THT"],["소아과","Klinik anak"],["나다","Muncul"],["처방하다","Memberi resep obat"],["누르다","Menekan"],["수술하다","Mengoperasi"],["약을 먹다","Makan obat"],["소독을 하다","Mensterilkan"],["연고를 바르다","Mengoleskan salep"],["밴드를 붙이다","Menempelkan"],["파스를 붙이다","Menempelkan koyo"],["찜질을 하다","Mengompres"],["붕대를 감다","Memasang perban"],["주무르다","Memijat"],["시내","Kota"],["진료","Pemeriksaan"],["안내","Informasi"],["의료","Medis"],["제공하다","Menyediakan"],["위치하다","Berlokasi"],["한방진료","Perawatan tradisional"],["종합검진","Pemeriksaan menyeluruh"],["응급","Darurat"],["상황","Kondisi"],["갑자기","Tiba-tiba"],["요청하다","Meminta"],["언제든지","Kapanpun"],["신체","fisik"],["머리","kepala"],["입","mulut"],["허리","pinggang"],["어깨","bahu"],["손","tangan"],["다리","kaki"],["증상","gejala"],["감기에 걸리다","terkena flu"],["열이 나다","demam"],["기침을 하다","batuk"],["콧물이 나다","pilek"],["배탈이 나다","sakit perut"],["병원","Rumah sakit"],["내과","poli dalam"],["정형외과","poli bedah tulang"],["치과","poli gigi"],["안과","poli mata"],["피부과","poli kulit"],["산부인과","poli kandungan"],["치료를 하다","mengobati"],["주사를 맞다","disuntik"]],[["휴진","Libur"],["공휴일","Libur nasional"],["는 것이 좋다","Sebaiknya"],["신청서","Formulir pendaftaran"],["체크카드","Kartu cek"],["외국","Luar negeri"],["출금하다","Menarik uang"],["대출하다","Meminjam uang"],["계좌 이제","Transfer rekening"],["통장 정리","Memperbaharui buku"],["쪽","Lurus"],["고객","Nasabah"],["근로자","Pekerja"],["별로","Hampir"],["가지고 오다","Datang membawa"],["(으)려고","Untuk"],["면 되다","Sebaiknya/Boleh"],["올려놓다","Menaikan"],["우편번호","Kode pos"],["유표를 붙이다","Menempel perangko"],["이번 휴","Liburan kali ini"],["상자","Kotak"],["저울","Timbangan"],["배편","Pengiriman via kapal"],["항공편","Pengiriman via pesawat"],["열흘","Menabung"],["급하다","Darurat"],["제일","Paling"],["국제 특급","Paketkilat"],["등기 우편","Pengiriman terdaftar"],["서류","Dokumen"],["가장","Paling"],["안전하다","Aman"],["발송하다","Mengirim"],["연결되다","Terhubung"],["여부","Jejak"],["조회하다","Mengecek"],["결과","Hasil"],["현재","Akhir-akhirini"],["물품","Barang"],["한약","Obat herbal"],["은행","Bank"],["창구","loket"],["통장","tabungan"],["신분증","kartu identitas"],["계좌 번호","nomor rekening"],["주소","alamat"],["서명","tanda tangan"],["현금인출기","mesin ATM"],["잡다","Memegang"],["빙글빙글","Berputar"],["속상하다","Menjengkelkan"],["위해서","Untuk"],["-는","Yang"],["무슨","Yang Apa"],["신용카드","kartu kredit"],["송금하다","transfer"],["입금하다","menyetor uang"],["환전하다","menukar uang"],["잔액 조회","cek saldo"],["수수료","biaya administrasi"],["우편물","barang pos"],["편지","surat"],["엽서","kartu pos"],["카드","kartu"],["편지를 쓰다","menulis surat"],["편지를 보내다","mengirim surat"],["편지 봉투","amplop surat"],["소포","paket"],["택배","jasa pengirim barang"],["저울에 올려놓다","menaikan ketimbangan"],["무게를 재다","menimbang barang"],["일반 우편","pos biasa"]],[["도정","Gedung Pemprov"],["시정","Balai kota"],["구정","Gedung pemda"],["소방서","Kantor pemadam"],["보건소","Pusat Kesehatan"],["주민센터","kantor catatan sipil"],["쯤","Sekitar"],["그럼","Kalau begitu"],["이르다","Lebih awal"],["같다","Sama"],["불편하다","Tidak nyaman"],["고 싶다","Ingin KK"],["어서 오세요","Silahkan masuk"],["자리가 없다","Tidak ada tempat"],["범죄 신고","Pelaporan tindak"],["줄입국관리사무소","Kantor imigrasi"],["체류 신고","Pelaporan ijin tinggal"],["전화번호 안내","Informasi nomor"],["고용노동부 고객상담세터","Pusat"],["외국인력상담센터","pusat konsultasi"],["이주여성 긴급지원 센터","Pusat"],["일기예보 안내","Informasi ramalan"],["도청","kantor gubernur"],["시청","balai kota"],["구청","kantor kecamatan"],["경찰서","kantor polisi"],["출입국관리사무소","kantor imigrasi"],["상담","Konsultasi"],["법률 겨육","Pendidikanhukum"],["안전","Keamanan"],["국악","Musik tradisional"],["금융","Finansial"],["영양","Nutrisi"],["양방","Pengobatan modern"],["한방","Pengobatan tradisional"],["신청하다","Mendaftar"],["외국인 등록증","ID orang asing"],["문화 체험","Pengalaman budaya"],["자원 봉사","Sukarelawan"],["필요하다","Memerlukan"],["사업주","Pemilik perusahaan"],["이루어지다","Mewujudkan"],["지원","Bantuan"],["공공","Umum"],["다양하다","Bermacam-macam"],["게시판","Papan Pengumuman"],["남기다","Meninggalkan"],["상담사","Konsultan"],["방문하다","Mengunjungi"],["미리","Terlebih dahulu"],["현황","Kondisi"],["소개","Pengenalan"],["고중","Masalah"],["기획하다","Merencanakan"],["교육","pendidikan"],["서비스","pelayanan"],["한국어 교육","Pendidikan bahasa Korea"],["법률 교육","Pendidikan hukum"],["한방 진료","Pengobatan medis(korea)"],["양방 진료","Pengobatan medis(barat)"],["예약하다","Memesan tempat"],["상담을 받다","Menerima konsultasi"],["자원 봉사를 하다","bakti sosial"]],[["국가별","Internasional"],["여러 가지","Berbagai macam"],["광고","Hasil"],["(으)ㄹ 수 있다/없다","Bisa/Tidak bisa"],["(으)려면","Jika ingin"],["신기하다","Kaget"],["일 년 내내","Sepanjang tahun"],["정도","Kira-kira"],["바닷가","Pantai"],["낮다","Rendah"],["날","Hari"],["공기","Udara"],["스끄럽다","Berisik"],["인구","Penduduk"],["적다","Sedikit"],["깜짝 놀랐어요","Kaget"],["행정구역","Daerah administrasi"],["특별시","Kota khusus"],["광연시","Kota metropolitan"],["도","Provinsi/pulau"],["특별자치시","Kota otonomi"],["특별자치도","Daerah otonomi"],["이루어지다","Terdiri dari"],["평균","Rata-rata"],["연평균","Rata-rata tahunan"],["이때","Waktu ini"],["꼭","Harus"],["고 싶어요","Ingin"],["-라서","Karena"],["지만","Tetapi"],["아/어 봤어요","Pernah"],["ㅅ보다","Daripada A"],["복날","Hari terpanas"],["더위","Hawa panas"],["이기다","Mengalahkan"],["힘","Tenaga"],["연예인","Selebriti"],["중에","Diantara"],["예능 프러그램","Program"],["음악 프러그램","Program musik"],["열화","Film"],["영화배우","Artis film"],["잖아요","Soalnya kan...."],["잘하다","Melakukan dengan baik"],["전자","Elektronik"],["신제품","Barang terbaru"],["화면","Layar"],["기능","Fitur"],["수입","Impor"],["맞다","Betul/tepat"],["방금","Baru saja"],["개발하다","Berkembang"],["전쟁","Perang"],["세계","Dunia"],["가난하다","Miskin"],["경제","Ekonomi"],["발전하다","Berkembang"],["우연히","Kebetulan"],["반하다","Jatuh cinta"],["중심","Terpusat"],["단순하다","sederhana"],["조립","Rakitan"],["최근","Akhir-akhirini"],["인기를 얻다","Populer"],["인해","Melalui"],["늘어나다","Meningkat"],["관광","Turis"],["관심","Minat"],["활동하다","Beraktivitas"],["한류","demam korea"],["드라마","drama"],["가수","penyanyi"],["아이돌","idola"],["수출하다","Export"],["수입하다","import"],["무역","perdagangan"],["수출품","barang eksport"],["수입품","barang import"],["선진국","negara maju"],["개발도상국","negara berkembang"],["경제 발전","perkembangan ekonomi"]],[["입니다","Adalah"],["입니까?","Apakah"],["이/가","Penanda subyek"],["-에","Ke/Di"],["-에서","Di/ Dari"],["뭐/무엇","Apa"],["언제","Kapan"],["누구","Siapa"],["어때요","Bagaimana"],["왜","Kenapa"],["몇 시","Jam berapa"],["즐겁다","Senang"],["다양하다","Bervariasi"],["지원하다","Membantu"],["활동","Kegiatan"],["즐기다","Menikmati"],["위해/위한","Untuk"],["-고 있다","Sedang"],["통해","Melalui"],["통하여","Melalui"],["(으)ㄹ 수 있다","Bisa"],["-러 가다","Pergi untuk -"],["-고 싶다","Ingin"],["(으)ㄹ 래요","Maukah"],["-(으)ㄹ 때","Ketika"],["그래요","Tentu saja"],["그래요?","Benarkah?"],["되다","Boleh"],["-도","Juga"],["-도","Walaupun"],["만약","Andaikan"],["충전하다","Mengisi ulang"],["빌리다","Meminjam"],["팔다","Menjual"],["만지다","Menyentuh"],["뭐 어때요","Memang kenapa"],["다가","Ketika"],["면 안 되다","Tidak boleh (jika)"],["-니까","Karena"],["때문에","Karena"],["데리고 있다","Termasuk"],["위한","Untuk/bagi"],["더라도","Walaupun"],["아/어야 돼요","Harus"],["(으)로","Dengan/ke-"],["(으)ㄹ 때","Ketika"],["중","Sedang"],["아/어야 하다","Harus"],["(으)면 안 되다","Tidak boleh"],["-께","Kepada"],["-지만","Tetapi"],["기간","Waktu/periode"],["특별","Khusus"],["절제하다","Meningkatkan"],["열심히","Rajin"],["마다","Setiap (Keterangan waktu)"],["(이)라서","Karena (KB)"],["면 좋겠다","Berharap"],["그러나","Tetapi"],["부터","Sejak"],["어젯밤부터","Sejak kemarin malam"],["아/어야 되다","Harus"],["아/어도 되다","Boleh"],["지만","Tapi"],["고 있다","Sedang"],["지퍼","Resleting"],["목","Leher"],["올리다","Naik"],["이렇게","Seperti ini"],["익숙하다","Terbiasa"],["기분","Perasaan"],["답답하다","Sumpek/sempit"],["늦게","Terlambat"],["무슨 일","Ada apa?"],["알겠어요","Mengerti"],["는지 모르다","Tidak tahu-"],["가지고 오다","Membawa"],["(으)ㄹ 테니까","Karena akan"],["알려 드리다","Memberitahu"],["상체","Dagu"],["밀다","Menjepit"],["대강당","Aula"],["(으)ㄴ 덕분에","Berkat-"],["-기로 하다","Berencana untuk"],["잘됐네요","Ide yang bagus"]],[["신입 사원","Pekerja baru"],["생활하다","Kehidupan"],["신발끈","Tali sepatu"],["윗사람","Atasan"],["아랫사람","Bawahan"],["친한","Baik"],["제조업 (용접)","Industri manufaktur"],["밀링 작업","Pelapisan"],["유통업","Industri pendistribusian"],["포장","Pengepakan"],["옷차림","Berpakaian"],["양복","Jas"],["정장","Pakaian formal"],["생산직","Pekerja pabrik"],["사무직","Pekerja kantoran"],["기본적인","Dasar/standar"],["까지","Sampai"],["좀 그렇기는 한데","Memang begitu"],["(이)라서","Karena"],["아/어 보이다","Terlihat"],["로","Dengan"],["-게","Dengan (khusus kata sifat)"],["(으)ㄹ 때","Ketikas"],["다음","Berikut"],["복장","pakaian"],["작업복","pakaian kerja"],["유니폼","seragam"],["단정하다","rapi"],["깔끔하다","rapi dan bersih"],["단추를 잠그다","mengancingkan kancing"],["단추를 풀다","melepas kancing"],["지퍼를 올리다","menaikkan resleting"],["넥타이를 매다","memakai dasi"],["넥타이를 풀다","melepaskan dasi"]],[["분위기","Suasana"],["(으)ㄹ 맛이 나다","Betah -"],["끼리","Sesama"],["즐겁다","Menikmati"],["규율","Peraturan"],["엄격하다","Ketat"],["부럽다","Iri"],["더","Lebih"],["잘되다","Baik"],["위해주다","Memahami"],["성격","Karakter"],["조금 전에","Sebelumnya"],["싸우다","Bertengkar"],["별일 아니에요","Bukan apa-apa"],["-편이에요","Cenderung"],["화해하다","Berdamai"],["사과하다","Minta maaf"],["잘 지내다","Rukun/baik saja"],["맞다","Memukul"],["주문","Pesanan"],["늘다","Meningkat"],["이제","Sekarang"],["구내식당","Kantin"],["잘못이에요","Bersalah"],["직책","Jabatan"],["호칭","Panggilan"],["예를 들면","Contohnya"],["부르다","Memanggil"],["성","Nama lengkap"],["개인적인","Pribadi"],["진근함","Keakraban"],["표시하다","Mengekspresikan"],["갈등","Konflik"],["해결","Menyelesaikan"],["인정하다","Memperhatikan"],["상대","Lawan bicara"],["틀리다","Kesalahan"],["감정","Perasaan"],["정확히","Sesuai"],["원인","Faktor"],["입장","Posisi diri"],["가치관","Harga diri"],["적극적","Berani"],["공개하다","Terbuka"],["알리다","Mengetahui"],["노력하다","Berusaha"],["부탁","Permintaan"],["거절","Penolakan"],["용어","Bahasa"],["숫자","Bilangan"],["참하다","Mengendalikan"],["후회하다","Menyesal"],["여러분","Kalian semua"],["빠짐없이","Tanpa absen"],["설마","Pastinya"],["아니지요","Bukan"],["삼겹살","Babi panggang"],["다들","Semuanya"],["정하다","Memustuskan"],["별로예요","Biasanya kan"],["대신","Sebagai gantinya"],["치맥","Ayam dan bir"],["배 터지게 먹다","Makan sepuasnya"],["모처럼 포식하다","Makan sampai"],["승진하다","Naik pangkat"],["소개하다","Memperkenalkan"],["새 식구","Anggota baru"],["그럴까요","Begitu kah"],["뭉칩시다","Kumpul-kumpul"],["죽하하다","Merayakan"],["걱정 말다","Jangan khawatir"],["아직","Masih/belum"],["겸","Dalam rangka"],["직장의 분위기","suasana tempat kerja"],["동료","rekan"],["상사","atasan"],["부하","bawahan"],["사이가 좋다","hubungannya baik"],["사이가 나쁘다","hubungannya buruk"],["격려하다","menyemangati"],["서로 위해주다","saling pengertian"],["분위기가 좋다","suasananya bagus"],["분위기가 나쁘다","suasananya buruk"],["자유롭다","bebas"],["규율이 엄격하다","peraturannya keras"],["짜증을 내다","jengkel"],["때리다","memukul/menampar"],["오해를 풀다","menyelesaikan salah paham"],["화가 나다","marah"],["화를 내다","memarahi"],["욕을 하다","memaki"],["싸움을 하다","berkelahi"],["말다툼을 하다","berdebat"],["오해하다","salah paham"],["회식","makan diluar"],["참석하다","hadir"],["빠지다","berkurang/jatuh"],["한턱내다","mentraktir"],["한잔하다","minum-minum"],["술을 받다","menerima sul"],["건배하다","bersulang"],["직장에서의 모임","pertemuan di tempat kerja"],["환영하다","menyambut kedatangan"],["환송하다","melepas kepergian"],["축하하다","memberikan selamat"],["친해지다","semakin akrab"],["단합 대회","pertemuan akbar"],["등반 대회","lomba mendaki gunung"],["야유회","piknik bersama"],["체육대회","lomba olahraga"],["성희롱","pelecehan seksual"],["불쾌감","ketidaknyamanan"],["수치심","rasa malu"],["거부감","menolak"],["신체 접촉","sentuhan fisik"],["가해자","pelaku"],["피해자","korban"],["성범죄","kejahatan seksual"]],[["단순히","sederhana"],["넘어","Tersisa"],["인식되다","Memahami"],["특유","Khas"],["조직","Organisasi"],["긍정적인","Positif"],["영향","Efek"],["끼치다","Mengakibatkan"],["요소","Faktor utama"],["여겨지다","Dianggap"],["마련하다","Mengadakaan"],["양해","Pengert"],["구하다","Meminta"],["대다","Menyentuh"],["따르다","Mengikuti"],["반대쪽","Arah sebaliknya"],["관람하다","Memperlihatkan"],["도모하다","Merencanakan"],["유도하다","Beralasan"],["-자고 하다","Mengajak"],["-라고 하다","MEnyuruh"],["-아/어 달라고 하다","Menyuruh"],["-아/어 주라고 하다","Menyuruh"],["아까","Tadi"],["표정","Ekspresi"],["말","Perkataan"],["생각하다","Berpikir"],["얘기하다","Bercerita"],["농담","Bercanda"],["상대방","Lawan bicara"],["느끼다","Merasa"],["의도","Maksud"],["잘 알다","Tahu dengan baik"],["성적 농담","Bercandaan seksual"],["예민하다","Sensitif"],["문제","Masalah"],["음담패설","Komentar mesum"],["음란물","Pornografi"],["동영상","Video porno"],["묻다","Bertanya"],["발생하다","Terjadi"],["직장 내","Di dalam tempat kerja"],["대하다","Memperlakukan"],["시작하다","Memulai"],["이러한","Seperti ini"],["속","Dalam"],["관계","Berhubungan"],["이어지다","Indikasi"],["경우","Kondisi"],["분명하다","Jelas"],["표현하다","Mengekspresikan"],["성폭력","Kekerasan seksual"],["당하다","Mengalami"],["사건","Kondisi"],["정확하다","Akurat"],["기록하다","Mengingat"],["증거","Bukti"],["화보하다","Menjamin"],["사실","Fakta"],["반드시","Harus"],["증인","Saksi"],["신고하다","Melapor"],["강요하다","Memaksa"],["요구하다","Meminta"],["불이익을 주다","Merugikan"],["일찍","Awal"],["개인적인","Diri sendiri"],["욕구","Nafsu"],["기초하다","Dasar"],["행위","Tindakan"],["업무","Pekerjaan"],["관련하다","berhubungan"],["언어","Perkataan"],["유발하다","Memicu"],["따라서","Oleh karena itu"],["이상","Lebih"],["사회문자","Masalah sosial"],["판단하다","Menganggap"],["기준","Dasar/Standar"],["활력소","Semangat/Stimulan"],["차별하다","Diskriminasi"],["에를 들어","Contohnya"],["싫다","Apatis/M Ck"],["정확하다","Tepat/akurat"],["실제로","Sebenar-benarnya"],["원하다","Kehendak"],["명시적인","Mengartikan"],["거부","Menyanggah"],["의사 표현","Ekspresi kehendak"],["처벌","Hukuman"],["개념","Definisi"],["상급자","Pekerja senior"],["굴욕감","Penghinaan"],["혐오감","Jijik"],["요구","Meminta"],["불응","Omongan"],["이유","Alasan"],["고용상","Pekerjaan"],["남녀고용평등법","Hukum"],["행위자","Pelaku"],["수단","Penyebab"],["매개","Media"],["결과","Akibat"],["실시","Penyelenggaraan"],["조치","Tindakan"],["분쟁","Sengketa"],["자율적","Mandiri"],["징계","Hukuman"],["구제","Rehabilitasi"],["확립","Penyelenggaraan"],["경고","Peringatan"],["견책","Teguran"],["정직","Skorsing"],["감봉","Potong gaji"],["해고","Pecat"],["행정적","Administratif"],["책임","Tanggungjawab"],["민사","Perdata"],["도덕적","Moral"],["비난","Celaan"],["명예 손상","Pencemaran nama baik"],["-냐고 하다","Menanyakan"],["-기 바랍니다","Berharap"],["아무리 찾아도","Walapun sudah dicari"]],[["공구함","Kotak alat"],["나사못","Sekrup"],["편치","Tang"],["펴다","Meluruskan"],["전기 드릴","Bor listrik"],["두드리다","Memalu"],["조이다","Mengencangkan"],["풀다","Melepaskan"],["못","Paku"],["볼트","Baut"],["너트","Mur"],["구멍","Lubang"],["벽","Tembok"],["거래처","Klien"],["들여오다","Mendatangkan"],["-던","Pernah"],["훨씬","Sangat"],["부드럽다","Halus"],["그래도","Walaupun begitu"],["위험하다","Bahaya"],["가져다주다","Membawakan"],["에어 콤프레서","Kompresor"],["전기 용접기","Mesin las elektrik"],["가스 용접기","Mesin las gas"],["컨트롤 판넬","Kontrol panel"],["올리다","Menaikan"],["포장","Paket"],["무겁다","Berat"],["운반하다","Memindahkan"],["절곡기","Mesin pemotong"],["끌속핸들","Penggulung"],["쇠지레","Linggis"],["파이프 렌치","Kunci pipa"],["그라인더","Gerinda"],["사포","Amplas"],["줄","Kikir"],["정","Pahat"],["송곳","Alat pelubang"],["바이스","Catok"],["롱노즈 플라이어","Tang cucut"],["제자리","Tempat semula"],["아/어 보세요","Cobalah..."],["기계","Mesin"],["목재","Kayu"],["이걸","Benda ini"],["손잡이","Pegangan"],["안전 스위치","Tombol Keamanan"],["전원 스위치","Tombol on off"],["되네요","Bekerja dengan baik"],["위아래","Atas bawah"],["움직이다","Menggerakkan"],["시작하다","Mulai"],["끼우다","Memasang"],["빼다","Mencabut"],["걸다","Menggantungkan"],["적재하다","Mengisi"],["작업","Pekerjaan"],["얼마나","Berapa"],["진행되다","Kemajuan"],["골판지","Kertas lipat"],["충분하다","Tersedia"],["남다","Tersisa"],["주문하다","Memesan"],["도착하다","Tiba"],["오리다","Menaikan"],["붙이다","Menempel"],["조절하다","Menyesuaikan"],["제작하다","Memproduksi"],["소풍을 가다","Touring"],["준비하다","Menyiapkan"],["수고구","Alat"],["확실하다","Mantap"],["작업물","Material"],["장착","Menggunakan"],["회전하다","Memutar"],["장갑","Sarung tangan"],["채로","Langsung"],["열마","Menghaluskan"],["저속","Kecepatan rendah"],["환전시키다","Berputar"],["맨손","Tangan telanjang"],["선반","Besi"],["상태","Kondisi"],["칼","Pisau"],["얼마 안 되다","Belum lama"],["는지 알다","Tahu-"],["제조업 수공구","alat-alat tangan untuk manufaktur"],["펜치","tang"],["니퍼","tang potong"],["플라이어","tang lancip"],["드라이버","obeng"],["절단하다","memotong"],["박다","memaku"],["전기드릴","bor listrik"],["톱","gergaji"],["망치","palu"],["스패너","kunci pas"],["뚫다","melubangi"],["자르다","memotong"],["바꾸다","Menukar/mengganti"],["전기 절단기","pemotong listrik"],["밴딩기","mesin pres"],["호이스트","katrol pengerek"],["핸드카","troli"],["전선 릴","rol kabel"],["작동하다","mengoperasikan"],["돌리다","memutar"],["꽂다","menancapkan"],["포장 작업","mengepak"],["재다","mengukur"],["접다","melipat"],["완성하다","menyempurnakan"],["옮기다","memindahkan"],["건설","kontruksi"],["가구 제조","manufaktur mebel"],["홈을 파다","memahat"],["구멍을 뚫다","melubangi"],["사포질하다","mengamplas(amplas kertas)"],["도장하다","memplitur"]],[["거푸집","Konstruksi"],["설치하다","Membangun"],["저희","Kita"],["반장","Mandor"],["그 후엔","Setelah itu"],["시멘트","Semen"],["비계","scafold"],["타설하다","Menuangkan"],["저쪽","Arah itu"],["대리님","Pimpinan"],["크기별","Berdasarkan ukuran"],["대자","Kardus besar"],["중자","Kardus sedang"],["소자","Kardus kecil"],["주문서","Pesanan"],["담다/넣다","Memasukan"],["쌓다","Menumpuk"],["싶다","Memuat"],["내리다","Menurunkan"],["출하하다","Memberangkatkan"],["지게차","Kendaraan pengangkut"],["움직이다","Mengangkat"],["크레인(기중기)","Crane"],["수평","Horisontal (mendatar)"],["이동시키다","Memindah"],["화물차 (트럭)","Truk pengangkut"],["화물","Muatan"],["실어 나르다","Mengangkut"],["굴착기","Alat pengeruk"],["땅 / 암석","Tanah/ Batuan"],["따위","Sejenis"],["파내다","Menggali"],["처리하다","Mengatur"],["불도저","Buldozer"],["밀다","Mendorong"],["다지다","Mengeraskan"],["지면","Material"],["평평하다","Meratakan"],["트락터","Traktor"],["농기계","Alat pertanian"],["끌다","Menarik"],["덤프트럭","Dumptruk"],["그레이더","Grader / Perata"],["땅바닥","Permukaan tanah"],["깜다","Meratakan"],["레미콘","Truk pengaduk semen"],["굳다","Kental"],["개다","Mencampur"],["개씩","Setiap"],["아/어 놓다","Meneruskan-"],["페인트","Cat"],["냄새","Bau"],["정리","Merapikan"],["하나도","Satupun"],["환기","Ventilasi"],["작업 도구","Alat kerja"],["바로바로","Langsung"],["나중에","Nantinya"],["얼른","Secepatnya"],["치우다","Membersihkan"],["잘 되어 있다","Tertata rapi"],["심하다","Parah"],["소음","Suara"],["열다","Membuka"],["분뇨","Kotoran hewan"],["사모님","Bu mandor"],["분리하다","Memisahkan"],["까다롭다","Rumit"],["처리하다","Daur ulang"],["배설물","Urin hewan"],["마대","Kantong plastik"],["바구니","Keranjang"],["비닐 끈","Tali plastik"],["공사장","tempat kontruksi"],["벽돌","batu bata"],["철근","besi beton"],["콘크리트","beton"],["땅을 파다","menggali tanah"],["건물을 짓다","membangun gedung"],["콘크리트를 타설하다","mengecor"],["실수","Kesalahan"],["원목","Papan kayu"],["익다","mengerti"],["속상하다","Jengkel"],["재단","Pemotongan"],["금방","Segera"],["재단하다","Mengukur"],["홈","Alur"],["연마하다/샌딩하다","Menghaluskan"],["도색하다","Mengecat"],["직각자","Penggaris siku"],["칭찬","Penghargaan"],["기타","Dan lain-lain"],["존경하다","Kerja yang bagus"],["가공하다","Melubangi"],["덕분에","Berkat (jasa)"],["잊다","Melupakan"],["착하다","Baik"],["연락하다","Menghubungi"],["-게 되다","Menjadi/ Jadinya/"],["-는 것이 중요하다","Pentingnya-"],["(으)ㄹ 것이다","Akan (formal)"],["모서리","Ujung"],["맞추다","Mengasah"],["큰 일","Masalah besar"],["프레스 작업하다","Melakukan"],["워낙","Sangat"],["상태","Kondisi normal"],["충분히","cukup"],["의견 교환","komunikasi"],["동바리","Pilar/tiang"],["순서","Rapi"],["준수하다","Menyusun"],["구조","struktur"],["검토","Pemeriksaan"],["방지","Perlindungan"],["갱품","Scaffold"],["확보","Cek"],["단부","Rel"],["통로","Pijakan"],["양중기","alat berat"],["신호수","Petugas sinyal"],["내외부","bagian dalam dan luar"],["외력","Faktor eksternal"],["견고하다","Kokoh"],["발판","Papan pijakan"],["발끝막이판","Papan pelindung kaki"],["주변","kelengkapan"],["찔리다","Tertimpa"],["밀실하다","Jarak sempit"],["가공","menyusun"],["절곡기","mesin pembengkok"],["바르게","Dengan tepat"],["고압 가공 전선","Struktur kabel"],["타설","Pemberian/penuangan"],["유무","keberadaan"],["감시하다","Memeriksa"],["비산물","Barang yang beterbangan"],["배치되다","Siap di posisi"],["감시자","Supervisor/pengawas"],["펌프카","Mobil pemompa semen"],["지반 침해방지","Sediakan fondasi"],["아웃리거","Pasang outrigger"],["배관","saluran pipa"],["경로","Pemasangan"],["적정하다","Pas/sesuai"],["중량물","benda berat"],["능력","Syarat"],["부착 설비","Fasilitas pemasangan"],["부착하다","Memasang"],["이동 통로","Jalur perpindahan"],["철골 작업","Pekerjaan Rangkaian"],["하부","Bagian lebih rendah"],["인양되다","Terangkat"],["부재","Sementara"],["해체하다","Memisahkan"],["양호하다","Baik-baik saja"],["조정","Penggabungan"],["미장","Merapikan (Mernghaluskan)"],["무너지다","Ambruk"],["조적 벽체","Tembok baru"],["일일작업량","Pekerjaan rata-rata"],["준수하다","mengamati"],["피부 손상","Kulit tangan"],["방지하다","Melindungi"],["기 위한","Untuk"],["발판","scaffold"],["적절하다","Cocok"],["주변","Lingkungan sekitar"],["인접개구부","alat -alat di sekitar"],["블록","blok"],["조적중","Sedang dalam pengerjaan"],["벽체","Struktur tembok"],["도장","Pengecatan"],["달기로프","Tali gantung"],["구명술","Tali pengaman"],["길이","Panjang"],["지면","Permukaan tanah"],["중분하다","Mencapai"],["외부","Bagian luar"],["화학물질","zat kimia"],["취급하다","Menangani"],["불침투성","Tahan panas"],["당다","Menyentuh"],["회소화","Minimum"],["가동하다","Beroperasi"],["유해","beracun"],["적합하다","sesuai"],["호흡용","Pernafasan"],["섭취하다","Membawa"],["전과","Keseluruhan"],["의심되다","Meragukan"]],[["바닐하우스","Rumah kaca"],["삽","Sekop"],["모종삽","Sendok semen"],["쇠스랑","Garu"],["호스","Selang"],["물뿌리개","Penyiram tanaman"],["파종상자","Wadah bibit"],["농약 분무기","Penyemprot pestisida"],["경운기","Traktor"],["콤바인","Alat pemanen"],["고생","Susah-payah"],["비료","Pupuk"],["뿌리다","Menyebar"],["준비","Persiapan"],["모종","Bibit"],["심다","Menanam"],["자라다","Tumbuh"],["곡류","Jenis biji-bijian"],["벼","Padi"],["보리","Jawawut"],["밀","Gandum"],["콩","Kacang"],["거두다/수확하다","Memanen"],["씨앗","Bibit"],["거름","Pupuk kompos"],["잡초를 뽑다","Mencabut rumput liar"],["벌레를 잡다","Membasmi hama"],["덮다","Menutup"],["비닐","Plastik"],["농존","Daerah"],["농사","Petani"],["지을","Penanaman musim dingin"],["가지","Terong"],["오이","Ketimun"],["호박","Buah labu"],["고주","Cabai"],["계속","Terus-menerus"],["또한","Lalu"],["김장","Proses pembuatan kimchi"],["배추","Sawi putih"],["여름철","Musim panas"],["농기구","Alat pertanian"],["수리하다","Memperbaiki"],["다음 해","Tahun depan"],["재배하다","Membudidayakan"],["-기 전에","sebelum"],["신경 쓰다","Mengawasi"],["사료","Pakan"],["추천하다","Merekomendasikan"],["불록해지다","Busung"],["우선","Pertama-tama/mendahulukan"],["아무 것도","Bagaimanapun"],["수의사","Dokter hewan"],["고생","Menderita"],["토끼","Kelinci"],["양돈","Kandang Babi"],["양우","Peternakan Sapi perah"],["양계","Kandang ayam"],["죽사","Kandang sapi"],["먹이","pakan"],["건초","Jerami"],["이쪽","Arah ini"],["깔다","Membereskan"],["시험","Ujian"],["최선을 다하다","Berusaha sekuat"],["미리미리","Pertama tama sekali"],["실수","Sengaja"],["몇 번","Beberapakali"],["어디 좀 봐","Coba saya lihat"],["단단히","Kencang/keras"],["혼을 내다","Memberi teguran"],["엉키다","Ruwet"],["다시","Lagi"],["제때","Waktu yang tepat"],["갈다","Mengganti"],["통발","Jebakan ikan (bubu)"],["집어등","Lampu pengumpan ikan"],["양망기","jaring penangkapikan"],["도르래","Katrol"],["뜰채","Jaring kecil"],["낚시 바늘","Mata pancing"],["부자/부표","Pelampung"],["바늘대","Jarum sulam"],["수중 펌프","Pompa selam"],["수경","Kacamata renang"],["갈튀","Garu/Bangkol"],["스티로품 상자","stereofoam"],["고장나다","Rusak"],["수리하다/고치다","Memperbaiki"],["배합기","Mesin Pencampur pakan"],["투입하다","Memasukan"],["스키드로더","Traktor"],["지붕","Atap"],["분뇨 탱크","Tangki Pembuangan"],["조작하다","Mengoperasikan"],["물고기","Ikan"],["조개","Kerang"],["낚지","Cumi-cumi"],["굴","Tiram"],["염전","Garam mentah"],["생산하다","Menghasilkan"],["소금","Garamjadi"],["-게 되다","Menjadi"],["도록 하다","Pastika"],["출고하다","Mengeluarkan"],["농업","perkebunan"],["논","sawah"],["밭","ladang"],["농장","pertanian"],["과수원","perkebunan buah"],["호미","cangkul tangan"],["낫","sabit"],["괭이","cangkul"],["거두다","memanen"],["따다","memetik"],["캐다","menggali"],["비료를 뿌리다","menabur pupuk"],["물을 주다","mengairi"],["거름을 주다","memberi kompos"],["농약을 치다","menyemprot pestisida"],["축산업","bidang peternakan"],["돼지","babi"],["소","sapi"],["축사","kandang"],["어업","Bidang perikanan"],["그물","jala"],["밧줄","tali tambang"],["고리","pengait"],["닻","jangkar"],["쇠사슬","rantai"]],[["재고","Persediaan"],["기록하다","Mencatat"],["재고 파악","Penandaanpersediaan"],["중요하다","Penting"],["얼마나 되다","Banyaknya"],["물류","stok"],["냉동","Pendingin"],["컨테이너","Kontainer"],["보관하다/저장하다","Menyimpan"],["덮개를 덮다","Menutup dengan"],["온도를 유지하다","Menjaga suhu"],["모든","Semua"],["지난번","Sebelumnya"],["생각","Pendapat"],["제대","Standar"],["결심하다","memutuskan"],["실천하다","Menerapkan"],["성공하다","Sukses"],["유통업 포장","pengepakan dan distribusi"],["분류하다","menggolongkan"],["묶다","mengikat"],["나르다","membawa"],["싣다","memuat"],["납품하다","mengirim barang"],["엉망이다","berantakan"],["냄새가 심하다","bau menyengat"],["소음이 심하다","suara bising"],["쾌적하다","nyaman"],["버리다","membuang"],["정리하다","merapikan"],["환기하다","membuka ventilasi"],["폐기물","limbah"],["폐수","limbah cair"],["폐유","limbah minyak"],["분뇨/배설물","kotoran/air kencing"],["환풍기","ventilasi"],["손수레","troli"],["사다리","tangga"],["창고 관리","pengelolaan gudang"],["물류 창고","gudang stok/logistik"],["냉동 창고","gudang pendingin"],["입고하다","penyetok"],["관리하다","pengelola"]],[["실내 공기","Udara dalam ruang"],["동네","kota"],["강물","barang bawaan"],["환경","Lingkungan"],["낭비","Boros"],["안전사고","Kecelakaan kerja"],["예방하다","Mencegah"],["오랫동안","Dalam waktu lama"],["품질","Kualitas"],["생산 품종","kualitas hasil produksi"],["변경되다","Pindah"],["손실","Kerugian"],["발전하다","Perkembangan"],["목적","Tujuan"],["본래","Asli"],["이외","Kecuali"],["공구","Alat"],["점검","Memeriksa"],["떨어지다","Jatuh"],["보관하다","Menyimpan"],["구별하다","Membedakan"],["부터","Dari/sejak"],["거든요","Soalnya..."],["그렇죠","Benarkan?"],["아지다/어지다","Semakin"],["챙기다","Menyiapkan"],["고구마","Kentang"],["딱딱하다","Keras"],["상처가 나다","Muncul cacat"],["창고","Gudang"],["방심","Waspada"],["사고가 나다","Kecelakaan"],["집중하다","Fokus"],["딴생각하다","Melamun"],["찍어 내다","Mencetak"],["선반 기계","Mesin press"],["갈다","Mengasah"],["도려내다","Memotong"],["파내다","Memahat"],["밀링 기계","Mesin"],["깜다","Memotong"],["불꽃을 튀다","Percikan api"],["움직이다","Bergerak"],["가만히 있다","Diam"],["얼음","Aires"],["베이다","Terkena luka gores"],["데다","Terkena luka bakar"],["깔리다","Terlindas"],["유리가 박히다","Tertancap pecahan"],["가스에 중독되다","Keracunan gas"],["조각","Pecahan"],["밝다","Menginjak"],["붕괴 사고","Kecelakaan Rubuh"],["감전 사고","Kesetrum"],["추락 사고","Terjatuh dari ketinggian"],["누전 사고","Hubungan arus pendek"],["낙하 사고","Kejatuhan benda"],["폭발 사고","Kecelakaan ledakan"],["화재 사고","Kebakaran"],["가스 누출 사고","Kebocoran gas"],["발생","Kejadian"],["필요하다","Membutuhkan"],["소화기","Alat pemadam"],["비상벨","Bel darurat"],["안전핀 뽑다","Mencabut pin"],["불쪽으로 향하다","Mengarahkanke"],["강하게 움켜쥐다","Menggenggam"],["바람","Angin"],["접근하다","Mendekat"],["소화하다","Memadamkan"],["중분히","Dengan banyak"],["불씨","Area api"],["당하다","Menderita"],["(으)ㄴ 적이 있다/없다","Pernah"],["바람에...","Jadi yaa..."],["-지 않도록 조심하다","Berhati-hati"],["쓰다/끼다/신다","Memakai"],["안전장갑","Sarung tangan pengaman"],["끈","Tali"],["보안경","Kacamata pengaman"],["귀덮개","Pelindung telinga (model"],["안전장화","Sepatu boot"],["목장갑","Pelindung leher"],["기계에 감기다","Tersedot mesin"],["맨손","Tangan kosong"],["빼다","Melepas"],["부뒷하다/출동하다","Tabrakan"],["떨어지다/추락하다","Jatuh dari"],["구덩이에 빠지다","Jatuh ke lubang"],["맞다","Terkena"],["감전되다","Kesetrum"],["가스가 새다/누줄되다","Kebocoran"],["불이 나다","Kebakaran"],["위험요소","Resiko bahaya"],["날아오다","Berterbangan"],["호흡기","Sistem pernafasan"],["분진,화학물질","Debu, Zat kimia"],["물체","Benda/zat"],["전신","Seluruh tubuh"],["방사선","Radiasi"],["날카롭다","Tajam"],["산업안전보건법","Standar Kesehatan"],["다음과 같다","Seperti berikut"],["차광보안경","Kacamata google"],["일반보안경","Kacamata pelindung"],["가죽","Lapisan kulit"],["청력보호구","Pelindung telinga"],["잘연","Isolator"],["벨트식","Tali pengaman tipe sabuk"],["안전그네식","Tali pengaman full"],["방열","Tahan panas"],["전면","Full face"],["반면","Masker biasa"],["송기마스크","Masker oksigen"],["에어라인마스크","Masker selang"],["복합식","Baju Suplier oksigen"],["전동식","Respirator"],["고무제","Karet"],["정전기","anti aliran listrik"],["발등","Sepatu hak tinggi"],["기 때문에","Dikarenakan"],["근로자의 날","Hari buruh"],["우수 사원","Karyawan berprestasi"],["추천 받다","Menerima penghargaan"],["뽑히다","Terpilih"],["점검","Pemeriksaan"],["꼼꼼히","Dengan rapi"],["개선하다","Memperbaharui"],["진행지다","Lancar"],["정기적","Teratur"],["안색","Raut wajah"],["야근하다","Lembur"],["틈틈히","Berkala/rutin"],["입맛","Gairah"],["챙기다","Merawat"],["해지다","Merusak"],["표준 체중을 유지하다","Menjaga"],["유산소 운동을 하다","Melakukan"],["골고루 섭취하다","Memakan"],["휴식을 취하다","Beristirahat"],["기분 전환을 하다","Melakukan"],["실내","Dalam ruang"],["온도차","Suhu"],["체온","Suhu badan"],["절대","Mutlak"],["밀폐되다","Kedap udara"],["공간","Ruangan"],["종아리","Betis"],["허벅지","Paha"],["서다","Berdiri"],["오른팔","lengan kanan"],["피다","meregangkan"],["팔꿈치","Siku"],["옆구리","Bagian samping"],["양손","Kedua tangan"],["넘기다","Melampaui"],["당기다","Menarik"],["기계 작업","mesin kerja"],["프레스 기계","mesin pres"],["구부리다","melengkungkan"],["용접하다","mengelas"],["조립하다","merakit"],["재해","cedera"],["손가락이 잘리다","jari terpotong"],["화상을 입다","terbakar"],["못에 찔리다","tertusuk paku"],["찰과상을 입다","terluka lecet"],["보호구","peralatan pelindung"],["착용하다","memakai"],["보호복","baju perlindungan"],["안전모","helm keselamatan"],["보안면","pelindung wajah"],["용접면","topeng las"],["마스크","masker"],["귀마개","pelindung telinga"],["안전화","sepatu pelindung"],["안전대","tali pengaman"],["작업장 사고","kecelakaan kerja"],["넘어지다","terjerembab"],["미끄러지다","terpeleset"],["파편이 튀다","terpercik(serpihan)"],["폭발하다","meledak"],["안전 수칙","peraturan keselamatan"],["안전 수칙을 지키다","menaati aturan keselamatan"],["규칙을 준수하다","mematuhi peraturan"],["살피다","memeriksa"],["주의하다","waspada,memperhatikan"],["정비하다","memperbaiki"],["보수하다","memperbaikan"],["점검하다","mengecek"],["조치를 취하다","mengambil tindakan"],["건강 증진","peningkatan kesehatan"],["건강을 챙기다","menjaga kesehatan"],["청결을 유지하다","menjaga kebersihan diri"],["스트레칭을 하다","peregangan"],["건강을 해치다","merusak kesehatan"],["건강 검진을 받다","mendapatkan pemeriksaan kesehatan"],["출입금지","Dilarang masuk"],["보행금지","Area terlarang untuk"],["화기금지","Dilarang menyalakanapi"],["인화정 물질 경고","Awas zat mudah"],["산화성 물질 경고","Awas zat mudah"],["폭발성 물질 경고","Awas zat mudah"],["급성독 물질 경고","Awas zat beracun"],["방사선 물질 경고","Awas zat radioaktif"],["고압 전기 경고","Awas Tegangan"],["매달린 물체 경고","Awas Benda"],["낙하물 경고","Awas Benda jatuh"],["고온 경고","awas temperatur tinggi"],["저온 경고","Awas temperatur rendah"],["위험 장소 경고","Awas area"],["끼임 재해","Kecelakaan terjepit"],["직선운동","Arah atas-bawah"],["회전부","benda berputar"],["고정물체","Benda yang terhubung"],["물림점","Titik tengah"],["화전제","benda berputar"],["돌기부","Benda bergerigi"],["감기다","Masuk"],["인력 운반","Memindahkan dengan"],["취급","beroperasi"],["바닥","Lantai"],["미끄러짐","Terpeleset"],["돌출물","Benda"],["부닷힘","Tabrakan"],["고속","Kecepatan tinggi"],["구르다","menggelinding"],["흔들리다","Bergerak"],["차량","Kendaraan"],["맞임","Terkena/tertimpa"],["연삭기","Gerinda"],["선반","Mesin bubut"],["원심기","Benda berputar"],["내압","Tekanan"],["용기부품","alat"],["보관되다","Tersimpan"],["고온","Temperatur tinggi"],["고압","Tekanan tinggi"],["비산","Kecipratan"],["고류아크용접","Mesin las Listrik"],["감진","Kesetrum"],["지붕수리","Atap yang sedang"],["저장탱크","Tangki penyimpanan"],["화재","Kebakaran"],["에어조끼","Jaket oksigen"],["화상","Terbakar"],["연료통","Tangki bahan bakar"],["절단","Memotong"],["작업병","Penyakit/Luka saat bekerja"],["질환","Penyakit"],["노출되다","menimpa"],["유해","Terluka"],["인자","Faktor"],["전형적인","Tipikal/khas"],["요인","Faktor utama"],["악화되다","memburuk"],["구분되다","Terbagi"],["소음성 난정","Gangguan"],["영구적","Permanen"],["정력","Gangguan"],["손실되다","Kehilangan"],["이명","dengung di telinga"],["증가","Meningkatnya"],["면역체계","Imunitas tubuh"],["부주의","Ketidakpedulian"],["유발하다","Berpengaruh"],["건강 장해","gangguan kesehatan"],["에너지","Energi"],["이온화시키다","lonisasi"],["전리 방사선","Zat radioaktif"],["수준","Tingkat"],["지속적","Berkelanjutan"],["반복적","berulang"],["비전리 방사성","Zat minim radiasi"],["백혈병","leukimia"],["갑상선암","Kanker kelenjar getah"],["유방암","Kanker payudara"],["폐암","Kanker paru-paru"],["뼈암","Kanker tulang"],["피부암","Kanker kulit"],["올바르게","Dengan benar"],["양호하다","memasang"],["부착","Mengaitkan"]],[["뽑다","Merekrut"],["몇 년","Berapatahun"],["취업 기간","Masa kerja"],["재계약을 하다","Memperpanjang"],["알아보디","Mencari tahu"],["담당","Berkepentingan"],["기출문제를 풀다","Mengikuti Try out"],["문제","Pertanyaan/Soal"],["각각","Masing-masing"],["점","Nilai"],["넘다","Berlebih"],["성격","Kepribadian"],["자격","Syarat"],["수업료","Biaya pelajaran"],["불합격하다","Tidak lulus ujian"],["공지","Lowongan"],["점수","nilai"],["성별","Jenis kelamin"],["구직신청분야","Jenis sektor industri"],["냉동창고업","Pekerjaan gudang"],["신문공고","Pengumumankoran"],["참고하다","Mengumumkan"],["구하다","Mencari kerja"],["인력난","Ketenagakerjaan"],["겪다","Menanggung"],["합법적","Hukum"],["허가하다","Memberi ijin kerja"],["절차","Prosedur"],["실시","Menyelenggarakan"],["구직자","Pencari kerja"],["작성","Menyusun"],["송부","Mengirim"],["표준근로계약","Kontrak kerja"],["체결하다","Menandatangani"],["사전취업교육","tes Prelim"],["사업자뱅지","Hadir di Lokasi kerja"],["배분","Penyebaran"],["선발과정","Pilihan"],["공정성.특정성","jujur dan terbuka"],["조기 적응 유도","Pengendalian"],["이상 /이하","Di atas/di bawah"],["금고형","Penjara"],["범죄 경령","Pelanggaran hukum"],["과거","Di masa lalu"],["강제퇴거.줄국","Deportasi"],["제한","Batasan"],["결격사유","Alasan imigrasi"],["의사소통능력","Kemampuan"],["출독점","Nilai lebih dari"],["취득","maksimum"],["순으로","Menurut"],["합격유효기간","Masa aktif sertifikat"],["발표일","Tanggal pengumuman"],["근로조건","Kondisi kerja"],["공금하다","Pertanyaan"],["연장 근무","Kerja lembur"],["휴일 근무","Kerja hari libur"],["만큼 수당","Tunjangan tambahan"],["직읍 일","hari gajian"],["직읍 방법","Aturan pembayaran"],["업무 내용","daftar pekerjaan"],["제공하다","Menawarkan"],["마음에 들어요","Sesuai kehendak"],["계약을 하다","Teken kontrak"],["근무지","Lokasi kerja"],["일단","Saat itu"],["알려 주다","memberi tahu"],["취업사","Pekerja"],["취업하다","Dipekerjakan"],["근무하다","Bekerja"],["업체 명","nama perusahaan"],["한국가구","Perusahaan mebel Korea"],["신규","Baru"],["업종","Jenis pekerjaan"],["자업내용","Pekerjaan"],["직무내용","tugas"],["관한","Yang berhubungan dengan"],["권익","hak"],["보호하다","Melaporkan"],["위하다","Untuk/Bagi"],["서식","Lembaran"],["상호","Saling"],["담다","Membahas"],["결정하다","Memutuskan"],["설정하다","Menyelenggarakan"],["대로","Menurut"],["기재하다","Mencatat"],["생략","Menyingkat/menghapus"],["최저임금","Gaji pokok"],["높다","Naik/tinggi"],["항목","Detail"],["제고하다","Menyediakan"],["비용","Biaya"],["명시적","Menjelaskan"],["체결","Penyelesaian"],["한국산업인력공단","HRD korea"],["도입직원","Pekerja baru"],["대행하다","Melakukan"],["가지고 있다","Membawa"],["지급하다","Membayar"],["예정","Rencana"],["사증/비자","Visa"],["발급","Permohonan"],["입국이 금지되다","Dilarang masuk"],["지업 교육을 받다","Menerima"],["작업장을 배치하다","Mengenali"],["배지","Penempatan"],["신분","Identitas"],["보장","Jaminan"],["외국인 등록하다","Terdaftar sebagai"],["이내","Dalam waktu"],["출입국 관리사무소","Kantor imigrasi"],["장","Lembar"],["사업자 등록증","Kartu karyawan"],["만료되다","Kadaluarsa"],["갱신하다","memperbaharui"],["사실","Kenyataan"],["사본","Copian/duplikat"],["초과하다","Melebihi"],["에 대하여","Tentang"],["장기","Jangka panjang"],["정확히","Dengan benar"],["파악하다","Memahami"],["행정시책","Resmi"],["반여하다","Mencerminkan"],["국제법상","Hukum internasional"],["대상","Tujuan"],["상실하다","Kehabisan"],["쥐득하다","Memperoleh"],["줄생하다","Lahir"],["변경하다","Pindah"],["허가","Ijin"],["출장소","Kantor cabang"],["비전문 취업","Lisensi pendaftaran"],["당연하다","Tentu saja"],["가입하다","Mendaftar"],["-는 줄 알다","Tahu caranya"],["근로감독과","Lembaga pengelola"],["평균","Dasar/pokok"],["전부","Keseluruhan"],["청구하다","Membayar"],["월급","Gaji"],["생각보다","Dari yang diperkirakan"],["각종","Masing-masing"],["세금하다","Membayar pajak"],["만큼","Cukup"],["실수령액","Jumlah kotor"],["실제로","Jumlah bersih"],["공제하다","Mengurangi"],["연말정산","Pengembalian pajak"],["주민세","Pajak penduduk"],["소득세","Pajak penghasilan"],["부분","Bagian"],["계산하다","Menghitung"],["부자 되다","Menjadi kaya"],["법정","Resmi"],["연장","Tambahan/lembur"],["야간","Jam malam"],["근무 시간","Jam kerja"],["휴일","Libur"],["별도로 지급하다","Membayar"],["시급","Gaji perjam"],["일당","Gaji harian"],["최저임금","Gaji minimal"],["경리과","Lembaga pengawasan"],["공제","Potongan"],["에 대한","Tentang"],["개설하다","Menerapkan"],["책정되다","Menentukan"],["배","kali"],["대략","keseluruhan"],["보장하다","Jaminan"],["더하다","Menambah"],["공제되다","Ditentukan"],["가불","Pinjaman/uang muka"],["괴앙히","Sangat"],["아직 아무도","Sama sekali belum"],["눈치를 보는 중","Sedang pikir-pikir"],["근로 조건","ketentuan kerja"],["계약 기간","masa kontrak"],["수습 기간","masa percobaan"],["근무시간","jam kerja"],["휴게 시간","jam istirahat"],["임금","gaji"],["지급일","hari gajian"],["지급 방법","cara penggajian"],["부담하다","menanggung"],["숙식","asrama dan makanan"],["취업 절차","prosedur kerja"],["면접을 보다","wawancara"],["고용하다","mempekerjakan"],["퇴직하다","pensiun"],["해고하다","memecat"],["급여와 세금","Gaji dan pajak"],["급여 명세서","slip gaji"],["급여 내역","rincian gaji"],["기본급","gaji pokok"],["세금","pajak"],["식대","uang makan"],["총액","jumlah total"],["상여금","bonus"],["퇴직금","uang pesangon"],["국민연금","dana pensiun nasional"],["수당","Tunjangan"],["법정 근로 시간","jam kerja resmi"],["야간 근로 시간","jam kerja malam"],["포함되다","termasuk"],["가불하다","meminta kasbon"],["재취업을 하다","Kembali memulai"],["첨부하다","menambahkan"],["재계약하다","Memperbarui kontrak"]],[["고용허가제","Sistem perijinan kerja"],["제조업","manufaktur"],["건설업","konstruksi"],["서비스업","jasa"],["축산업","peternakan"],["농업","pertanian"],["문의하다","bertanya"],["한국어능력시험","EPS-TOPIK"],["수험료","biaya pendaftaran"],["수험표","kartu ujian"],["접수증","kartu peserta"],["증명사진","pas foto"],["성적표","transkip nilai"],["합격하다","lulus ujian"]],[["업무 상 재해","Kecelakaan kerja"],["그렇구나","Gituya"],["보험료를 내다/납입하다","Membayar"],["보상을 받다","Menerima ganti rugi"],["만기가 되다","Kadaluarsa"],["소멸되다","Kehilangan"],["록시","Mungkinkah"],["지원 받다","Menerima"],["말씀해 주다","Ceritakanlah"],["연마 작업","Pekerjaan menghaluskan"],["사고 나다","Kecelakaan"],["다행이다","Syukurlah"],["진료 기록","Laporan medis"],["작성","Mendata"],["보험금을 청구하다","Mengumpulkan"],["보험금을 지급하다","Membayar"],["보험금을 타다","Menerima klaim"],["영수증","Resep"],["치료비/요양비","Biaya medis"],["도입 목적","Tujuan pengenalan"],["근거","Dasar"],["납부","Mengangsur"],["사유","Alasan"],["부담 완화","Meringankan beban"],["효력","Berlaku"],["적립","Akumulasi"],["이탈","Melanggar"],["제외","Kecuali"],["중당","Membayarkan"],["자진","Sukarela"],["강제","Memaksa"],["퇴거","Resesi"],["임금 체불","Penunggakan gaji"],["이 중에서","Diantaranya"],["실업","Menganggur"],["촉진","Promosi"],["안정","Keamanan"],["재취업","Memperkerjakan kembali"],["요양","Medis"],["재활","Pergantian"],["진단","Diagnosa"],["증진","Pengenalan"],["국민","Pensiun"],["당사자","Pihak yang terkait"],["유족","Keluarga terkait"],["대비","Penyediaan"],["중소기업","Perusahaan kecil dan"],["보험 가입","masuk menjadi anggota asuransi"],["상해 보험","asuransi cidera"],["산재 보험","asuransi kecelakaan kerja"],["질병","sakit"],["상해","cidera"],["장해","cacat"],["사망","meninggal"],["보험금 청구","Meminta uang asuransi"],["지급 심사를 받다","memeriksa ulang pembayaran"],["청구서","surat tagihan"],["내역서","daftar rincian"],["진단서","surat keterangan dokter"],["병원비","biaya rumah sakit"],["휴업 급여","gaji selama tak bekerja"],["장해 보상금","uang ganti rugi cacat"]],[["약정 휴일","Liburan berdasarkan"],["지불되다","Dibayar"],["가급적","Sesegera mungkin"],["제출하다","Mengajukan"],["소속","Divisi"],["비상 연락처","Nomor darurat"],["통원 치료를 하다","Menjalani rawat"],["입원을 하다","Menjalani rawat inap"],["조퇴하다","Pulang lebih awal"],["근로 기준법","Hukum Dasar"],["규정된","Ditentukan"],["단체","Kumpulan"],["협약","Perjanjian"],["시행하다","Menyertakan"],["노사","karyawan"],["당사자","Jajaran Managemen"],["사항","Kondisi"],["준수하다","mengikuti / mematuhi"],["구분","Klasifikasi"],["주휴일","Liburan mingguan"],["생리 휴가","Cuti haid"],["산전.후 휴가","cuti sebelum dan"],["회사 창리입","Hari jadi perusahaan"],["의무","kewajiban/Tanggungjawab"],["의거","Patokan/dasar"],["면제되다","dimudahkan"],["평균","keseluruhan /rata-rata"],["이상","Lebih dari"],["이와 달리","Selain itu"],["사정","Situasi"],["문을 닫다","Tutup"],["생각해 주다","Memperdulikan"],["섭섭하다","Turut bersimpati"],["다면서","Denger-denger"],["만료되다","Habis / Kadaluarsa"],["해지되다","Membatalkan"],["개신을 거절하다","Menolak"],["변경 사유","Alasan pindah"],["폭어를 하다","Mengeluarkan kata"],["폭행하다","Melakukan penganiayaan"],["운영하다","Pindah"],["달째","Bulan"],["아무래도","Bagaimanapun"],["걱정","Khawatir"],["일시","Sementara"],["출국하다","Pulang ke negara asal"],["한창","Sangat"],["말 꺼내다","Membicarakan"],["개인 사정","Situasi/kondisi pribadi"],["집안 사정","Kondis/situasi keluarga"],["재입국 허가 신청서","Surat ijin"],["동의서(허가서)","Formulir surat ijin"],["출국 예정 신고서","Formulir laporan"],["원할","Kondisi tertentu"],["업체명","Nama Divisi"],["연수생 인적 사항","Data pribadi"],["개시","Permulaan/awal"],["원칙","Prinsip dasar"],["다만","Hanya saja"],["정상적인","Yang wajar/normal"],["지속","Terakumulasi/berkelanjutan"],["인정되다","Memperhatikan"],["기본적인 인권","Hak asasi manusia"],["보장하다","Menjamin"],["예외적","Terkecuali"],["최대","Maksimum"],["허용하다","Menggunakan"],["책임","Kewajiban/tanggungjawab"],["사회 통념상","Permasalahan sosial"],["계속하다","Melanjutkan"],["고용노동부 장관","Departemen"],["고시하다","Memberitahukan"],["부적합하다","Tidak cocok"],["종료하다","memutuskan"],["소재지","Posisi"],["휴가","Liburan/cuti"],["휴가를 신청하다","mengajukan cuti"],["휴가를 내다","memberikan cuti"],["휴가를 받다","mendapat cuti"],["휴가를 쓰다","menggunakan cuti"],["유급 휴일","hari libur yang dibayar"],["법정 휴일","hari libur resmi"],["연차 휴가","cuti tahunan"],["출산 휴가","cuti melahirkan"],["병가","cuti sakit"],["병가 사유","alasan cuti sakit"],["병가 기간","masa cuti sakit"],["직위","posisi"],["결근하다","absen kerja"],["무단결근하다","membolos (tanpa ijin"],["사업장 변경","Pindah tempat kerja"],["근로계약이 만료되다","kontrak kerjanya habis"],["근로계약이 해지되다","kontak kerjanya dibatalkan"],["계약을 갱신하다","memperbaharui kontrak"],["임금을 체불하다","penunggakan pembayaran gaji"],["휴업하다","tutup usaha sementara"],["폐업하다","menutup usaha"],["폭언을 하다","berbicara kasar"],["폭행을 하다","melakukan kekerasan"],["사업장 추가","tambahan tempat kerja"]],[["입국 절차","Proses masuk"],["비자/사증","Visa"],["유효 기간","masa berlaku"],["발급을 신청하다","memohon penerbitan"],["발급 받다","mendapatkan penertiban"],["통역","penterjemahkan"],["입국하다","masuk (negara)"],["입국 심사를 받다","mendapatkan pemeriksaan masuk"],["외국인 등록","pendaftaran orang asing"],["출입국 관리소","kantor imigrasi"],["사업자 등록증 사본","salinan copy tanda daftar perusahaan"],["수수료","biaya"],["번호표를 뽑다","mencatat nomor antrian"],["지문을 등록하다","mendaftarkan sidik jari"],["일반적으로","Biasanya"],["는 편이다","Cenderung"],["자동으로","Otomatis"],["어가","Ijin"],["만료","Kadaluarsa"],["고용 지원 센터","Pusat Bantuan"],["제류하다","Tinggal"],["체류지 입증 서류","Dokumen"],["자진 출국 각서","Formulir pengajuan"],["신원 보증서","surat referensi"],["구직등록필증","Sertifikat pengajuan"],["나와 있다","Menerbitkan"],["뒷면","sisi sebaliknya"],["적혀 있다","Tercatat"],["증빙하다","Membuktikan"],["자격","Syarat/status"],["랍법 체류","Tinggal secara legal"],["체류 자격 외 활동","Melakukan"],["작격을 확득하다","Mengambil alih"],["변경하다","Pindah/ganti"],["강제 출국을 당하다","Dipulangkan ke"],["범위내","Batas"],["통 시간","Sisa waktu"],["스스로","Oleh diri sendiri"],["등록증재발급","Penerbitan ulang"],["신청인","Pendaftar"],["접수","Penyetujuan"],["삼사","Keputusan"],["불허","Ditolak"],["범칙금","Pelanggaran aturan"],["대리인","Manager"],["조기 귀국하다","pulang ke negara asal lebih awal"],["일시 출국하다","meninggalkan negara sementara"],["재입국하다","RE-ENTRY"],["병환","penyakit"],["체류 기간 연장","perpanjangan masa tinggal"],["체류하다","tinggal (menetap)"],["체류 기간","masa tinggal"],["체류 가능 기간","masa bisa tinggal"],["변경 가능 횟수","jumlah bisa pindah"],["연장하다","memperpanjang"],["임대차 계약서","surat kontrak sewa"],["체류 자격","Persyaratan tinggal"],["합법 체류","tinggal resmi"],["불법 체류","tingggal ilegal"],["자격을 부여하다","memberikan syarat (tinggal)"],["벌금을 내다","membayar denda"],["자진 출국하다","pulang secara sukarela"],["추방되다","dideportasi"]]];
+var TOTAL_DAYS = SETS.length;
+var SIT=["Di kelas & salam","Perkenalan & profesi","Keluarga & penampilan","Waktu & kalender","Angka & satuan","Rutinitas harian","Belanja, pakaian & barang","Makanan & restoran","Arah & lokasi","Transportasi","Telepon & internet","Cuaca & musim","Perasaan & emosi","Hobi & hiburan","Wisata & penginapan","Tempat tinggal & asrama","Rumah & kebersihan","Aturan & larangan","Sopan santun & etika","Belajar & pelatihan","Agama & hari raya","Kesehatan & rumah sakit","Bank & kantor pos","Kantor pemerintah & layanan","Korea: budaya & ekonomi","Kata penghubung & umum","Tempat kerja & pabrik","Suasana & hubungan kerja","Pelecehan & hukum kerja","Alat & mesin kerja","Konstruksi & pengangkutan","Pertanian & perikanan","Gudang & distribusi","Keselamatan & kesehatan kerja","Cari kerja, kontrak & gaji","Ujian EPS-TOPIK","Asuransi & kecelakaan kerja","Cuti & libur","Visa & izin tinggal"];
+var INT = [0,1,3,7,14,30];
+
+/* ---------- util ---------- */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g,' ').trim()}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pad(n){return String(n).padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function utc(s){var p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])}
+function addDays(s,n){var d=new Date(utc(s)+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+var MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function fmtDate(s){var p=s.split('-');return Number(p[2])+' '+MON[Number(p[1])-1]+' '+p[0]}
+function dots(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+var LS={
+  get:function(k,d){try{var v=localStorage.getItem('hk31:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem('hk31:'+k,JSON.stringify(v))}catch(e){}},
+  del:function(k){try{localStorage.removeItem('hk31:'+k)}catch(e){}}
+};
+
+/* ---------- data ---------- */
+var WORDS=[],BYID={},DAYW={};
+SETS.forEach(function(s,di){DAYW[di+1]=[];s.forEach(function(w,i){var o={id:(di+1)+'-'+i,day:di+1,ko:w[0],m:w[1]};WORDS.push(o);BYID[o.id]=o;DAYW[di+1].push(o)})});
+
+var start=LS.get('start',null);
+if(!start){start=today();LS.set('start',start)}
+var prog=LS.get('prog',{});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function saveProg(){LS.set('prog',prog)}
+function box(id){return prog[id]?prog[id][0]:-1}
+function known(id){return box(id)>=1}
+function mark(id,ok){
+  var b=box(id);
+  var nb=ok?Math.min((b<0?0:b)+1,5):0;
+  prog[id]=[nb,ok?addDays(today(),INT[nb]):today()];
+  saveProg();
+}
+function dueIds(){var t=today();return WORDS.filter(function(w){return prog[w.id]&&prog[w.id][1]<=t}).map(function(w){return w.id})}
+function todayDay(){
+  var d=Math.floor((utc(today())-utc(start))/864e5)+1;
+  return Math.min(TOTAL_DAYS,Math.max(1,d));
+}
+
+/* ---------- angka Korea ---------- */
+var D=['','일','이','삼','사','오','육','칠','팔','구'];
+function sinoBlock(n){
+  var th=Math.floor(n/1000),h=Math.floor(n/100)%10,t=Math.floor(n/10)%10,o=n%10,s='';
+  if(th)s+=(th>1?D[th]:'')+'천';
+  if(h)s+=(h>1?D[h]:'')+'백';
+  if(t)s+=(t>1?D[t]:'')+'십';
+  if(o)s+=D[o];
+  return s;
+}
+function sino(n){
+  if(n===0)return '영';
+  var eok=Math.floor(n/1e8),man=Math.floor(n/1e4)%1e4,rest=n%1e4,s='';
+  if(eok)s+=sinoBlock(eok)+'억';
+  if(man)s+=(man===1?'':sinoBlock(man))+'만';
+  if(rest)s+=sinoBlock(rest);
+  return s;
+}
+var N1=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉'];
+var N1c=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'];
+var NT=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];
+function native(n,attr){
+  if(n<1||n>99)return null;
+  var t=Math.floor(n/10),o=n%10,s='';
+  if(t)s+=(attr&&t===2&&o===0)?'스무':NT[t];
+  if(o)s+=(attr?N1c:N1)[o];
+  return s;
+}
+var SINO_C=[
+  {c:'분',lo:1,hi:59,p:function(n){return n+' menit'},rule:'Menit (분) memakai angka Sino-Korea.'},
+  {c:'원',vals:[100,200,500,700,1000,1500,3000,4500,5000,8000,10000,12000,25000,50000],p:function(n){return dots(n)+' won'},rule:'Uang (원) memakai angka Sino-Korea.'},
+  {c:'층',lo:1,hi:20,p:function(n){return 'Lantai '+n},rule:'Lantai (층) memakai angka Sino-Korea.'},
+  {c:'월',vals:[1,2,3,4,5,7,8,9,11,12],p:function(n){return 'Bulan ke-'+n},rule:'Nama bulan (월) memakai angka Sino-Korea. Pengecualian: 6월 = 유월 dan 10월 = 시월.'},
+  {c:'일',lo:1,hi:31,p:function(n){return 'Tanggal '+n},rule:'Tanggal (일) memakai angka Sino-Korea.'},
+  {c:'번',lo:1,hi:99,p:function(n){return 'Nomor '+n},rule:'Nomor (번) memakai angka Sino-Korea. Untuk arti "kali", 번 memakai angka Korea asli.'},
+  {c:'호',vals:[101,203,305,402,510,1204],p:function(n){return 'Kamar nomor '+n},rule:'Nomor kamar atau rumah (호) memakai angka Sino-Korea.'},
+  {c:'년',vals:[1998,2005,2011,2020,2024,2026],p:function(n){return 'Tahun '+n},rule:'Tahun (년) memakai angka Sino-Korea.'}
+];
+var NAT_C=[
+  {c:'개',lo:1,hi:20,p:function(n){return n+' buah'},rule:'Menghitung benda umum (개) memakai angka Korea asli.'},
+  {c:'명',lo:1,hi:20,p:function(n){return n+' orang'},rule:'Menghitung orang (명) memakai angka Korea asli.'},
+  {c:'병',lo:1,hi:12,p:function(n){return n+' botol'},rule:'Botol (병) memakai angka Korea asli.'},
+  {c:'잔',lo:1,hi:12,p:function(n){return n+' gelas'},rule:'Gelas atau cangkir (잔) memakai angka Korea asli.'},
+  {c:'마리',lo:1,hi:12,p:function(n){return n+' ekor'},rule:'Hewan (마리) memakai angka Korea asli.'},
+  {c:'장',lo:1,hi:20,p:function(n){return n+' lembar'},rule:'Lembaran (장) memakai angka Korea asli.'},
+  {c:'권',lo:1,hi:12,p:function(n){return n+' buku'},rule:'Buku atau jilid (권) memakai angka Korea asli.'},
+  {c:'살',lo:1,hi:60,p:function(n){return n+' tahun (umur)'},rule:'Umur (살) memakai angka Korea asli. Angka 20 menjadi 스무.'},
+  {c:'시',lo:1,hi:12,p:function(n){return 'Pukul '+n},rule:'Jam (시) memakai angka Korea asli, menit memakai Sino-Korea.'},
+  {c:'시간',lo:1,hi:12,p:function(n){return n+' jam (lamanya)'},rule:'Lama waktu dalam jam (시간) memakai angka Korea asli.'}
+];
+var COUNTERS_NAT=[['개','buah, benda umum'],['명','orang (biasa)'],['분','orang (sopan)'],['마리','ekor'],['병','botol'],['잔','gelas atau cangkir'],['그릇','mangkuk atau piring'],['장','lembar'],['권','jilid atau buku'],['대','unit mesin atau mobil'],['채','rumah atau gedung'],['벌','stel pakaian'],['켤레','pasang (sepatu, kaus kaki)'],['송이','tangkai bunga, sisir pisang'],['자루','batang pensil'],['갑','bungkus'],['살','umur'],['시','pukul'],['시간','lamanya jam'],['번','kali']];
+var COUNTERS_SINO=[['년','tahun'],['월','bulan'],['일','tanggal atau hari ke-'],['분','menit'],['초','detik'],['원','won'],['미터','meter'],['킬로그램','kilogram'],['번','nomor'],['회','kali (frekuensi)'],['과','bab'],['층','lantai'],['호','nomor rumah atau kamar'],['동','blok atau gedung'],['인분','porsi'],['학기','semester'],['학년','tingkat sekolah'],['개월','lamanya bulan'],['달러','dolar']];
+
+/* ---------- state ---------- */
+var S={view:'vocab',day:Math.min(TOTAL_DAYS,Math.max(1,Number(LS.get('day',1))||1)),mode:'cards',dir:'ko',onlyNew:true,shuffle:false,cards:null,quiz:null,qdir:'mix',qscope:'all',roman:LS.get('roman',true),auto:LS.get('auto',false),hide:false,reveal:{},
+  nsub:'table',nval:'24',nq:null,confirmReset:false,focus:null};
+
+/* ---------- suara ---------- */
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';var v=speechSynthesis.getVoices().filter(function(x){return /^ko/i.test(x.lang)})[0];if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function checkVoice(){try{if(speechSynthesis.getVoices().some(function(v){return /^ko/i.test(v.lang)}))document.body.classList.add('has-ko')}catch(e){}}
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function spk(t){return '<button class="spk" data-act="speak" data-t="'+esc(t)+'" aria-label="Dengarkan '+esc(t)+'">'+ICON+'</button>'}
+
+/* ---------- cara baca (perkiraan, tanpa asimilasi bunyi) ---------- */
+function romanize(s){
+  var L=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'],
+  V=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'],
+  F=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'],
+  LK={1:'g',4:'n',7:'d',8:'r',16:'m',17:'b',19:'s'},a=[],out='',carry='';
+  String(s).split('').forEach(function(c){var k=c.charCodeAt(0)-44032;a.push(k>=0&&k<11172?{i:Math.floor(k/588),v:Math.floor(k%588/28),f:k%28}:{o:c})});
+  a.forEach(function(x,j){
+    if(x.o!==undefined){out+=x.o;carry='';return}
+    var nx=a[j+1],ini=carry||L[x.i],fin=F[x.f];carry='';
+    if(x.f&&LK[x.f]&&nx&&nx.o===undefined&&nx.i===11){carry=LK[x.f];fin=''}
+    out+=ini+V[x.v]+fin;
+  });
+  return out;
+}
+function rom(t){return S.roman?'<span class="rom">'+esc(romanize(t))+'</span>':''}
+
+/* ---------- kartu ---------- */
+function buildDeck(src){
+  var ids;
+  if(src==='review'){ids=shuffle(dueIds()).slice(0,40)}
+  else{
+    ids=DAYW[S.day].map(function(w){return w.id});
+    if(S.onlyNew)ids=ids.filter(function(id){return !known(id)});
+    if(S.shuffle)ids=shuffle(ids);
+  }
+  return ids;
+}
+function ensureCards(src){
+  if(!S.cards||S.cards.src!==src||S.cards.day!==S.day){
+    S.cards={src:src,day:S.day,deck:buildDeck(src),i:0,flipped:false,yes:0,no:0,missed:[]};
+  }
+}
+function cardsHTML(src){
+  ensureCards(src);
+  var c=S.cards,h='';
+  if(src==='day'){
+    h+='<div class="controls"><div class="seg" role="group" aria-label="Arah kartu"><button data-act="dir" data-v="ko" aria-pressed="'+(S.dir==='ko')+'">Korea ke Indonesia</button><button data-act="dir" data-v="id" aria-pressed="'+(S.dir==='id')+'">Indonesia ke Korea</button></div>'
+     +'<label><input type="checkbox" data-chg="onlynew"'+(S.onlyNew?' checked':'')+'> Hanya yang belum hafal</label>'
+     +'<label><input type="checkbox" data-chg="shuffle"'+(S.shuffle?' checked':'')+'> Acak</label></div>';
+  }else{
+    h+='<div class="controls"><div class="seg" role="group" aria-label="Arah kartu"><button data-act="dir" data-v="ko" aria-pressed="'+(S.dir==='ko')+'">Korea ke Indonesia</button><button data-act="dir" data-v="id" aria-pressed="'+(S.dir==='id')+'">Indonesia ke Korea</button></div></div>';
+  }
+  if(!c.deck.length){
+    if(src==='review')return h+'<div class="empty"><p>Belum ada kata yang jatuh tempo untuk diulang.</p><p class="note">Kata yang kamu tandai hafal akan muncul lagi 1, 3, 7, 14, dan 30 hari kemudian. Kata yang belum hafal muncul lagi saat itu juga.</p></div>';
+    return h+'<div class="empty"><p>Semua kata situasi ini sudah kamu tandai hafal.</p><button class="btn primary" data-act="alloff">Ulangi semua kata situasi ini</button></div>';
+  }
+  if(c.i>=c.deck.length){
+    h+='<div class="result"><p class="eyebrow">Sesi selesai</p><p class="score">'+c.yes+'<small> hafal, '+c.no+' belum</small></p><div class="btns">';
+    if(c.missed.length)h+='<button class="btn primary" data-act="missed">Ulangi '+c.missed.length+' yang belum hafal</button>';
+    h+='<button class="btn" data-act="restart">Mulai lagi</button></div></div>';
+    return h;
+  }
+  var w=BYID[c.deck[c.i]],ko=S.dir==='ko';
+  h+='<p class="count" aria-live="polite">Kartu '+(c.i+1)+' dari '+c.deck.length+' · hafal '+c.yes+' · belum '+c.no+'</p><div class="total" role="img" aria-label="Kemajuan sesi"><i style="--p:'+Math.round(100*c.i/c.deck.length)+'%"></i></div>';
+  h+='<div class="cardwrap"><button class="card" data-act="flip" id="card" aria-label="Kartu: '+esc(ko?w.ko:cap(w.m))+'. Ketuk untuk '+(c.flipped?'menyembunyikan':'melihat')+' jawaban">'
+    +'<span class="q'+(ko?' ko':' mean')+'">'+esc(ko?w.ko:cap(w.m))+'</span>'+(ko?rom(w.ko):'')
+    +(c.flipped?'<span class="a'+(ko?'':' ko')+'">'+esc(ko?cap(w.m):w.ko)+'</span>'+(ko?'':rom(w.ko)):'<span class="hint">Ketuk atau tekan Spasi untuk lihat jawaban</span>')
+    +'</button>'+spk(w.ko)+'</div>';
+  h+='<div class="rate"><button class="btn" data-act="rate" data-v="0"'+(c.flipped?'':' disabled')+'>← Belum hafal</button><button class="btn good" data-act="rate" data-v="1"'+(c.flipped?'':' disabled')+'>Hafal →</button></div>';
+  return h;
+}
+
+/* ---------- kuis kosakata ---------- */
+function buildQuiz(ids){
+  var base=ids||DAYW[S.day].filter(function(w){return S.qscope!=='new'||!known(w.id)}).map(function(w){return w.id});if(!base.length)base=DAYW[S.day].map(function(w){return w.id});var ws=shuffle(base.map(function(id){return BYID[id]}));
+  var qs=ws.map(function(w){
+    var dir=S.qdir==='mix'?(Math.random()<.5?'ko':'id'):S.qdir;
+    var key=function(x){return dir==='ko'?norm(x.m):x.ko};
+    var near=shuffle(WORDS.filter(function(x){return x.id!==w.id&&norm(x.m)!==norm(w.m)&&x.day===w.day}));
+    var far=shuffle(WORDS.filter(function(x){return x.id!==w.id&&norm(x.m)!==norm(w.m)}));
+    var opts=[],seen={};seen[key(w)]=1;
+    near.concat(far).forEach(function(x){if(opts.length>=3)return;var k=key(x);if(seen[k])return;seen[k]=1;opts.push(x.id)});
+    return {id:w.id,dir:dir,opts:shuffle([w.id].concat(opts)),pick:null};
+  });
+  return {qs:qs,i:0,score:0,wrong:[],done:false};
+}
+function quizHTML(){
+  var q=S.quiz,h='';
+  if(!q){
+    var n=DAYW[S.day].filter(function(w){return S.qscope!=='new'||!known(w.id)}).length;
+    return '<div class="empty"><p>Kuis pilihan ganda: semua '+n+' kata dari situasi \u201c'+SIT[S.day-1]+'\u201d.</p>'
+     +'<div class="seg" role="group" aria-label="Arah kuis"><button data-act="qdir" data-v="ko" aria-pressed="'+(S.qdir==='ko')+'">Korea ke Indonesia</button><button data-act="qdir" data-v="id" aria-pressed="'+(S.qdir==='id')+'">Indonesia ke Korea</button><button data-act="qdir" data-v="mix" aria-pressed="'+(S.qdir==='mix')+'">Campur</button></div>'
+     +'<div class="seg" role="group" aria-label="Cakupan kuis"><button data-act="qscope" data-v="all" aria-pressed="'+(S.qscope!=='new')+'">Semua kata</button><button data-act="qscope" data-v="new" aria-pressed="'+(S.qscope==='new')+'">Yang belum hafal</button></div>'
+     +'<button class="btn primary" data-act="qstart">Mulai kuis</button></div>';
+  }
+  if(q.done){
+    var pct=Math.round(100*q.score/q.qs.length);
+    h+='<div class="result"><p class="eyebrow">Hasil kuis</p><p class="score">'+q.score+'<small> / '+q.qs.length+' ('+pct+'%)</small></p>'
+     +'<p>'+(pct>=80?'Target 80% tercapai. Lanjut ke tab Ulangan.':'Di bawah 80%. Ulangi yang salah sampai benar.')+'</p>';
+    if(q.wrong.length){
+      h+='<div class="list" style="width:100%;text-align:left">'+q.wrong.map(function(id){var w=BYID[id];return '<div class="row"><div class="w ko">'+esc(w.ko)+'</div><div class="m">'+esc(cap(w.m))+'</div></div>'}).join('')+'</div>';
+    }
+    h+='<div class="btns">'+(q.wrong.length?'<button class="btn primary" data-act="qmissed">Ulangi yang salah</button>':'')+'<button class="btn" data-act="qagain">Kuis baru</button></div></div>';
+    return h;
+  }
+  var cur=q.qs[q.i],w=BYID[cur.id],ko=cur.dir==='ko';
+  h+='<p class="count" aria-live="polite">Soal '+(q.i+1)+' dari '+q.qs.length+' · benar '+q.score+'</p>';
+  h+='<div class="cardwrap"><p class="qprompt'+(ko?' ko':' mean')+'">'+esc(ko?w.ko:cap(w.m))+'</p>'+(ko?spk(w.ko):'')+'</div>';
+  h+='<div class="opts">'+cur.opts.map(function(id,i){
+    var o=BYID[id],cls='opt'+(cur.pick?(id===cur.id?' ok':(id===cur.pick?' no':'')):'');
+    return '<button class="'+cls+(ko?'':' ko')+'" data-act="pick" data-o="'+id+'"'+(cur.pick?' disabled':'')+'><span class="k">'+(i+1)+'</span><span>'+esc(ko?cap(o.m):o.ko)+'</span></button>';
+  }).join('')+'</div>';
+  if(cur.pick){
+    h+='<p class="fb"><b>'+(cur.pick===cur.id?'Benar. ':'Jawaban: ')+'</b><span class="ko">'+esc(w.ko)+'</span> = '+esc(cap(w.m))+'</p>'
+     +'<button class="btn primary" data-act="qnext" id="qnext">'+(q.i+1>=q.qs.length?'Lihat hasil':'Soal berikutnya')+'</button>';
+  }
+  return h;
+}
+
+/* ---------- daftar ---------- */
+function listHTML(){
+  var h='<div class="controls"><label><input type="checkbox" data-chg="hide"'+(S.hide?' checked':'')+'> Tutup arti (ketuk untuk membuka)</label></div><div class="list">';
+  DAYW[S.day].forEach(function(w){
+    var shown=!S.hide||S.reveal[w.id];
+    h+='<div class="row"><div class="w ko"><span class="dot'+(known(w.id)?' on':'')+'" title="'+(known(w.id)?'Sudah hafal':'Belum hafal')+'"></span><span>'+esc(w.ko)+'</span></div>'
+     +'<div class="m">'+(shown?(S.hide?'<button class="reveal on" data-act="reveal" data-id="'+w.id+'" aria-label="Tutup arti">'+esc(cap(w.m))+'</button>':esc(cap(w.m))):'<button class="reveal" data-act="reveal" data-id="'+w.id+'">Lihat arti</button>')+'</div></div>';
+  });
+  return h+'</div>';
+}
+
+/* ---------- tampilan kosakata ---------- */
+function vocabView(){
+  var td=todayDay(),d=S.day,ws=DAYW[d];
+  var kn=ws.filter(function(w){return known(w.id)}).length;
+  var tk=WORDS.filter(function(w){return known(w.id)}).length;
+  var due=dueIds().length;
+  var h='<div style="display:flex;flex-direction:column;gap:16px">';
+  h+='<section class="hero" aria-label="Ringkasan">'
+    +'<dl class="stats"><div><dt>Sudah hafal</dt><dd>'+tk+'<small> / '+WORDS.length+'</small></dd></div><div><dt>Perlu diulang</dt><dd>'+due+'</dd></div></dl>'
+    +'<div class="total" role="img" aria-label="'+Math.round(100*tk/WORDS.length)+'% kata sudah hafal"><i style="--p:'+Math.round(100*tk/WORDS.length)+'%"></i></div></section>';
+  h+='<div class="catsel"><label for="catsel" class="eyebrow">Pilih kategori</label><select id="catsel">';
+  for(var n=1;n<=TOTAL_DAYS;n++){
+    var dw=DAYW[n],k=dw.filter(function(w){return known(w.id)}).length,p=Math.round(100*k/dw.length);
+    h+='<option value="'+n+'"'+(n===d?' selected':'')+'>'+n+'. '+esc(SIT[n-1])+' ('+p+'% hafal)</option>';
+  }
+  h+='</select></div>';
+  h+='<section class="panel" aria-label="Belajar situasi '+esc(SIT[d-1])+'"><div class="panel-head"><h2>'+esc(SIT[d-1])+'</h2><p class="count">'+ws.length+' kata · '+kn+' hafal</p></div>';
+  h+='<div class="tabs" role="group" aria-label="Mode belajar">'
+    +[['cards','Kartu'],['quiz','Kuis'],['list','Daftar'],['review','Ulangan']].map(function(m){return '<button data-act="mode" data-m="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+(m[0]==='review'&&due?'<span class="badge">'+due+'</span>':'')+'</button>'}).join('')+'</div>';
+  if(S.mode==='cards')h+=cardsHTML('day');
+  else if(S.mode==='review')h+=cardsHTML('review');
+  else if(S.mode==='quiz')h+=quizHTML();
+  else h+=listHTML();
+  h+='</section>';
+  h+='<details class="how"><summary>Cara pakai</summary><ol>'
+    +'<li>Pilih situasi yang sedang kamu butuhkan, lalu mainkan Kartu sampai semua kata ditandai.</li>'
+    +'<li>Kerjakan Kuis situasi itu dan targetkan 80% ke atas.</li>'
+    +'<li>Buka tab Ulangan setiap hari. Kata yang benar muncul lagi 1, 3, 7, 14, lalu 30 hari kemudian. Kata yang salah muncul lagi saat itu juga.</li>'
+    +'<li>Selipkan 10 menit di bagian Angka &amp; satuan agar jam, umur, dan uang tidak tertukar.</li></ol></details>';
+  return h+'</div>';
+}
+
+/* ---------- tampilan angka ---------- */
+function mkNQ(){
+  var useSino=Math.random()<.5,pool=useSino?SINO_C:NAT_C,cd=pool[rnd(0,pool.length-1)];
+  var n=cd.vals?cd.vals[rnd(0,cd.vals.length-1)]:rnd(cd.lo,cd.hi);
+  var fmt=function(x,s){return (s?sino(x):native(x,true))+' '+cd.c};
+  var ans=fmt(n,useSino),opts=[ans],seen={};seen[ans]=1;
+  function add(t){if(t&&!seen[t]&&opts.length<4){seen[t]=1;opts.push(t)}}
+  if(!useSino||n<=99)add(fmt(n,!useSino));
+  var cands;
+  if(cd.vals)cands=shuffle(cd.vals.filter(function(x){return x!==n}));
+  else cands=shuffle([n+1,n-1,n+2,n-2,n+10,n-10].filter(function(x){return x>=cd.lo&&x<=cd.hi}));
+  cands.forEach(function(x){add(fmt(x,useSino))});
+  var guard=0;
+  while(opts.length<4&&guard++<40){
+    var x=cd.vals?cd.vals[rnd(0,cd.vals.length-1)]:rnd(cd.lo,cd.hi);
+    add(fmt(x,useSino));
+  }
+  return {prompt:cd.p(n),ans:ans,opts:shuffle(opts),rule:cd.rule,pick:null};
+}
+function buildNQ(){var qs=[];for(var i=0;i<10;i++)qs.push(mkNQ());return {qs:qs,i:0,score:0,done:false}}
+function nReadout(v){
+  var n=parseInt(String(v).replace(/\D/g,''),10);
+  if(isNaN(n))return '<div class="out"><div class="t">Ketik angka</div><div class="v">-</div></div>';
+  var h='<div class="out"><div class="t">Sino-Korea</div><div class="v ko">'+esc(sino(n))+'</div></div>';
+  if(n>=1&&n<=99){
+    h+='<div class="out"><div class="t">Korea asli</div><div class="v ko">'+esc(native(n,false))+'</div></div>'
+     +'<div class="out"><div class="t">Korea asli di depan satuan</div><div class="v ko">'+esc(native(n,true))+'</div></div>';
+  }else{h+='<div class="out"><div class="t">Korea asli</div><div class="v">Hanya untuk 1 sampai 99</div></div>'}
+  return h;
+}
+function numTable(){
+  var h='<section class="sec reader"><h3>Pembaca angka</h3><label class="note" for="nin">Ketik angka 0 sampai 999.999.999</label><input id="nin" type="text" inputmode="numeric" maxlength="9" autocomplete="off" value="'+esc(S.nval)+'"><div class="outs" id="nout">'+nReadout(S.nval)+'</div></section>';
+  var big=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,1000,10000,100000,1000000,10000000,100000000];
+  h+='<section class="sec"><h3>Angka Sino-Korea</h3><div class="tiles">'+big.map(function(n){return '<div class="tile"><div class="n">'+dots(n)+'</div><div class="h ko">'+sino(n)+'</div></div>'}).join('')+'</div></section>';
+  var nat=[];for(var i=1;i<=10;i++)nat.push(i);[20,30,40,50,60,70,80,90].forEach(function(x){nat.push(x)});
+  h+='<section class="sec"><h3>Angka Korea asli</h3><div class="tiles">'+nat.map(function(n){return '<div class="tile"><div class="n">'+n+'</div><div class="h ko">'+native(n,false)+'</div>'+(native(n,true)!==native(n,false)?'<div class="n ko">+ satuan: '+native(n,true)+'</div>':'')+'</div>'}).join('')+'</div></section>';
+  h+='<section class="two"><div class="box"><h3>Pakai Sino-Korea untuk</h3><ul><li>Uang (원, 달러)</li><li>Nomor, nomor telepon, nomor kamar</li><li>Tanggal, bulan, tahun</li><li>Menit dan detik</li><li>Ukuran asing: meter, kilogram</li></ul></div>'
+    +'<div class="box"><h3>Pakai Korea asli untuk</h3><ul><li>Jam (시) dan lama jam (시간)</li><li>Umur (살)</li><li>Orang, benda, hewan, botol, gelas, lembar</li><li>Frekuensi dengan 번 (kali)</li></ul></div></section>';
+  var times=[[6,15],[2,30],[4,55],[11,18]];
+  h+='<section class="sec"><h3>Contoh menulis waktu</h3><p class="note">Jam pakai angka Korea asli, menit pakai Sino-Korea.</p><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Tulisan</th></tr></thead><tbody>'
+    +times.map(function(t){return '<tr><td>'+t[0]+':'+pad(t[1])+'</td><td class="c ko">'+native(t[0],true)+' 시 '+sino(t[1])+' 분</td></tr>'}).join('')+'</tbody></table></div></section>';
+  function ctab(list,sys){return '<div class="tablewrap"><table><thead><tr><th>Satuan</th><th>Arti</th><th>Contoh</th></tr></thead><tbody>'+list.map(function(c){
+    var ex=sys==='n'?native(2,true)+' '+c[0]:sino(2)+' '+c[0];
+    return '<tr><td class="c ko">'+c[0]+'</td><td>'+esc(c[1])+'</td><td class="ko">'+ex+'</td></tr>'}).join('')+'</tbody></table></div>'}
+  h+='<section class="sec"><h3>Satuan dengan angka Korea asli</h3>'+ctab(COUNTERS_NAT,'n')+'</section>';
+  h+='<section class="sec"><h3>Satuan dengan angka Sino-Korea</h3>'+ctab(COUNTERS_SINO,'s')+'</section>';
+  return h;
+}
+function numQuiz(){
+  var q=S.nq;
+  if(!q)return '<div class="empty"><p>10 soal: pilih tulisan Korea yang benar untuk angka dan satuannya.</p><button class="btn primary" data-act="nstart">Mulai latihan</button></div>';
+  if(q.done){
+    var pct=Math.round(100*q.score/q.qs.length);
+    return '<div class="result"><p class="eyebrow">Hasil latihan</p><p class="score">'+q.score+'<small> / '+q.qs.length+' ('+pct+'%)</small></p><div class="btns"><button class="btn primary" data-act="nstart">Latihan baru</button></div></div>';
+  }
+  var c=q.qs[q.i],h='<p class="count" aria-live="polite">Soal '+(q.i+1)+' dari '+q.qs.length+' · benar '+q.score+'</p><p class="qprompt mean">'+esc(c.prompt)+'</p><div class="opts">';
+  h+=c.opts.map(function(o,i){
+    var cls='opt ko'+(c.pick?(o===c.ans?' ok':(o===c.pick?' no':'')):'');
+    return '<button class="'+cls+'" data-act="npick" data-i="'+i+'"'+(c.pick?' disabled':'')+'><span class="k">'+(i+1)+'</span><span>'+esc(o)+'</span></button>';
+  }).join('')+'</div>';
+  if(c.pick)h+='<p class="fb"><b>'+(c.pick===c.ans?'Benar. ':'Jawaban: <span class="ko">'+esc(c.ans)+'</span>. ')+'</b>'+esc(c.rule)+'</p><button class="btn primary" data-act="nnext" id="nnext">'+(q.i+1>=q.qs.length?'Lihat hasil':'Soal berikutnya')+'</button>';
+  return h;
+}
+function numView(){
+  return '<section class="panel"><div class="tabs" role="group" aria-label="Bagian angka"><button data-act="nsub" data-v="table" aria-pressed="'+(S.nsub==='table')+'">Tabel</button><button data-act="nsub" data-v="quiz" aria-pressed="'+(S.nsub==='quiz')+'">Latihan</button></div>'
+    +(S.nsub==='table'?numTable():numQuiz())+'</section>';
+}
+
+/* ---------- render ---------- */
+function footHTML(){
+  return '<label><input type="checkbox" data-chg="roman"'+(S.roman?' checked':'')+'> Tampilkan cara baca</label><label><input type="checkbox" data-chg="auto"'+(S.auto?' checked':'')+'> Suara otomatis</label><span>Progres tersimpan di browser ini.</span>'
+    +'<button class="btn" data-act="reset">'+(S.confirmReset?'Klik lagi untuk menghapus progres':'Hapus progres')+'</button>';
+}
+function render(){
+  var strip=$('#strip'),sl=strip?strip.scrollLeft:0;
+  $('#vv').setAttribute('aria-pressed',S.view==='vocab');
+  $('#vn').setAttribute('aria-pressed',S.view==='num');
+  $('#app').innerHTML=S.view==='vocab'?vocabView():numView();
+  $('#foot').innerHTML=footHTML();
+  var ns=$('#strip');
+  if(ns){
+    if(S.center){var a=ns.querySelector('.chip[aria-pressed="true"]');if(a)ns.scrollLeft=a.offsetLeft-ns.clientWidth/2+a.offsetWidth/2;S.center=false}
+    else ns.scrollLeft=sl;
+  }
+  if(S.focus){var f=$(S.focus);if(f)f.focus({preventScroll:true});S.focus=null}
+}
+
+/* ---------- aksi ---------- */
+function resetModes(){S.cards=null;S.quiz=null}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.dataset.act,c,q;
+  if(a!=='reset'&&S.confirmReset)S.confirmReset=false;
+  switch(a){
+    case 'view':S.view=el.dataset.v;break;
+    case 'day':S.day=Number(el.dataset.d);resetModes();S.center=true;break;
+    case 'mode':S.mode=el.dataset.m;S.cards=null;break;
+    case 'dir':S.dir=el.dataset.v;break;
+    case 'flip':c=S.cards;c.flipped=!c.flipped;S.focus='#card';if(S.auto&&c.flipped)speak(BYID[c.deck[c.i]].ko);break;
+    case 'rate':
+      c=S.cards;if(!c.flipped)return;
+      var id=c.deck[c.i],ok=el.dataset.v==='1';
+      mark(id,ok);if(ok)c.yes++;else{c.no++;c.missed.push(id)}
+      c.i++;c.flipped=false;S.focus='#card';if(S.auto&&S.dir==='ko'&&c.i<c.deck.length)speak(BYID[c.deck[c.i]].ko);break;
+    case 'restart':S.cards=null;break;
+    case 'missed':c=S.cards;S.cards={src:c.src,day:c.day,deck:shuffle(c.missed),i:0,flipped:false,yes:0,no:0,missed:[]};break;
+    case 'alloff':S.onlyNew=false;S.cards=null;break;
+    case 'speak':speak(el.dataset.t);return;
+    case 'qdir':S.qdir=el.dataset.v;break;
+    case 'qscope':S.qscope=el.dataset.v;break;
+    case 'qstart':case 'qagain':S.quiz=buildQuiz();break;
+    case 'qmissed':S.quiz=buildQuiz(S.quiz.wrong.slice());break;
+    case 'pick':
+      q=S.quiz;var cur=q.qs[q.i];if(cur.pick)return;
+      cur.pick=el.dataset.o;var good=cur.pick===cur.id;mark(cur.id,good);
+      if(good)q.score++;else q.wrong.push(cur.id);
+      S.focus='#qnext';break;
+    case 'qnext':q=S.quiz;q.i++;if(q.i>=q.qs.length)q.done=true;break;
+    case 'reveal':S.reveal[el.dataset.id]=!S.reveal[el.dataset.id];break;
+    case 'nsub':S.nsub=el.dataset.v;break;
+    case 'nstart':S.nq=buildNQ();break;
+    case 'npick':
+      q=S.nq;var nc=q.qs[q.i];if(nc.pick)return;
+      nc.pick=nc.opts[Number(el.dataset.i)];if(nc.pick===nc.ans)q.score++;
+      S.focus='#nnext';break;
+    case 'nnext':q=S.nq;q.i++;if(q.i>=q.qs.length)q.done=true;break;
+    case 'reset':
+      if(!S.confirmReset){S.confirmReset=true;break}
+      prog={};LS.del('prog');S.confirmReset=false;resetModes();break;
+    default:return;
+  }
+  render();
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='catsel'){S.day=Number(t.value);LS.set('day',S.day);resetModes();render();return}
+  if(t.id==='startdate'){if(t.value){start=t.value;LS.set('start',start);S.day=todayDay();resetModes();S.center=true;render()}return}
+  var k=t.dataset&&t.dataset.chg;if(!k)return;
+  if(k==='roman'){S.roman=t.checked;LS.set('roman',t.checked)}
+  if(k==='auto'){S.auto=t.checked;LS.set('auto',t.checked)}
+  if(k==='onlynew'){S.onlyNew=t.checked;S.cards=null}
+  if(k==='shuffle'){S.shuffle=t.checked;S.cards=null}
+  if(k==='hide'){S.hide=t.checked;S.reveal={}}
+  render();
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='nin'){S.nval=e.target.value;$('#nout').innerHTML=nReadout(S.nval)}
+});
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(S.view==='vocab'&&(S.mode==='cards'||S.mode==='review')&&S.cards&&e.target.tagName!=='SELECT'){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var rb=document.querySelector('[data-act="rate"][data-v="'+(e.key==='ArrowRight'?1:0)+'"]');if(rb&&!rb.disabled){e.preventDefault();rb.click()}return}
+    if(e.key===' '&&e.target.tagName!=='BUTTON'){var cd=document.getElementById('card');if(cd){e.preventDefault();cd.click()}return}
+  }
+  var i=['1','2','3','4'].indexOf(e.key);if(i<0)return;
+  if(S.view==='vocab'&&S.mode==='quiz'&&S.quiz&&!S.quiz.done){
+    var cur=S.quiz.qs[S.quiz.i];if(cur.pick)return;
+    var b=document.querySelectorAll('.opt')[i];if(b)b.click();
+  }else if(S.view==='num'&&S.nsub==='quiz'&&S.nq&&!S.nq.done){
+    var cn=S.nq.qs[S.nq.i];if(cn.pick)return;
+    var b2=document.querySelectorAll('.opt')[i];if(b2)b2.click();
+  }
+});
+checkVoice();
+try{speechSynthesis.addEventListener('voiceschanged',checkVoice)}catch(e){}
+S.center=true;
+render();
+})();
+</script>
+</body>
+</html>
