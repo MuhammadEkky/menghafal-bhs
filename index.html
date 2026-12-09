@@ -365,26 +365,68 @@ details.how[open]{padding:12px 14px}
 
 /* ===== tab aktif tanpa gelembung ===== */
 .head>.seg button[aria-pressed="true"]{background:var(--glass-active)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 16px rgba(40,60,140,.22)!important}
+
+/* ===== pengingat belajar ===== */
+.rem{flex-basis:100%;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:20px;color:var(--ink);
+  background:linear-gradient(135deg,var(--glass-hi),var(--glass-lo));-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%);
+  border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow),var(--glass-inner)}
+.remrow{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;cursor:pointer}
+.remrow>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.remrow b{font-weight:600}
+.remrow small{font-size:13px;line-height:1.45;color:var(--muted);font-weight:400}
+.remrow input[type=checkbox]{flex:0 0 auto;width:24px;height:24px;accent-color:var(--accent);cursor:pointer}
+.remrow input[type=time]{font:inherit;font-size:18px;font-weight:600;padding:8px 12px;min-height:44px;border-radius:12px;border:1px solid var(--glass-edge);background:var(--glass);color:var(--ink);font-variant-numeric:tabular-nums}
+.rem .btns{justify-content:flex-start}
+.foot:empty{display:none}
+body[data-lang="en"] .head>.seg .nv-ko,body:not([data-lang="en"]) .head>.seg .nv-en{display:none!important}
+.ic.lvl{display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.langsel{display:inline-flex;gap:2px;padding:3px;border-radius:16px;background:var(--glass-lo);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid var(--glass-edge);box-shadow:var(--glass-inner)}
+.langsel button{flex:1 1 0;border:0;background:transparent;padding:6px 14px;border-radius:13px;font-weight:600;font-size:14px;min-height:40px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.langsel button[aria-pressed="true"]{background:var(--glass-active);color:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 12px rgba(40,60,140,.18)}
+@media (max-width:640px){.head>.langsel{align-self:stretch}}
+/* ===== belajar Inggris ===== */
+.erule{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.erule b{font-weight:600}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.5}
+.eq:last-child{border-bottom:0}
+.eq .eans{font-size:14px;color:var(--bad);flex-basis:100%}
+.eq.ok .eans{color:var(--good)}
+.ein{font:inherit;font-size:17px;padding:6px 10px;min-height:42px;width:9.5em;max-width:100%;border-radius:12px;border:1.5px solid var(--muted);background:var(--surface);color:var(--ink)}
+.ein:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.eq.ok .ein{border-color:var(--good);background:var(--good-soft)}
+.eq.no .ein{border-color:var(--bad);background:var(--bad-soft)}
+.eins{font-size:14px;color:var(--muted)}
+.escore{font-weight:700;font-size:18px}
+.enav{display:flex;gap:10px;justify-content:space-between}
+.enav .btn{flex:1 1 0;min-width:0;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="head">
     <div>
-      <h1>Hafalan Korea</h1>
+      <h1 id="lt">Hafalan Korea</h1>
       <p class="sub">Kosakata EPS-TOPIK per situasi, angka &amp; satuan, dan belajar TOPIK I Level 1 dan 2</p>
     </div>
+    <div class="langsel" role="group" aria-label="Pilih bahasa"><button data-act="lang" data-v="ko" aria-pressed="true"><span class="ko">한국어</span> Korea</button><button data-act="lang" data-v="en" aria-pressed="false">English · Inggris</button></div>
     <nav class="seg" role="group" aria-label="Bagian">
-      <button data-act="view" data-v="vocab" id="vv" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Kosakata</span></button>
-      <button data-act="view" data-v="num" id="vn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg><span>Angka</span></button>
-      <button data-act="view" data-v="topik" data-lv="1" id="vt1" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>TOPIK 1</span></button>
-      <button data-act="view" data-v="topik" data-lv="2" id="vt2" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>TOPIK 2</span></button>
+      <button class="nv-ko" data-act="view" data-v="vocab" id="vv" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Kosakata</span></button>
+      <button class="nv-ko" data-act="view" data-v="num" id="vn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg><span>Angka</span></button>
+      <button class="nv-ko" data-act="view" data-v="topik" data-lv="1" id="vt1" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>TOPIK 1</span></button>
+      <button class="nv-ko" data-act="view" data-v="topik" data-lv="2" id="vt2" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>TOPIK 2</span></button>
+      <button class="nv-en" data-act="elvtab" data-v="A1" id="eA1" aria-pressed="false"><span class="ic lvl">A1</span><span>Pemula</span></button>
+      <button class="nv-en" data-act="elvtab" data-v="A2" id="eA2" aria-pressed="false"><span class="ic lvl">A2</span><span>Dasar</span></button>
+      <button class="nv-en" data-act="elvtab" data-v="B1" id="eB1" aria-pressed="false"><span class="ic lvl">B1</span><span>Menengah</span></button>
+      <button class="nv-en" data-act="elvtab" data-v="B2" id="eB2" aria-pressed="false"><span class="ic lvl">B2</span><span>Lanjut</span></button>
+      <button class="nv-en" data-act="elvtab" data-v="C1" id="eC1" aria-pressed="false"><span class="ic lvl">C1</span><span>Mahir</span></button>
+      <button data-act="view" data-v="set" id="vs" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Setelan</span></button>
     </nav>
   </header>
   <main id="app"></main>
   <footer class="foot" id="foot"></footer>
 </div>
 
+<script src="english-data.js"></script>
 <script>
 (function(){
 'use strict';
@@ -433,6 +475,7 @@ function mark(id,ok){
   var nb=ok?Math.min((b<0?0:b)+1,5):0;
   prog[id]=[nb,ok?addDays(today(),INT[nb]):today()];
   saveProg();
+  studied();
 }
 function inG(w){var r=GR[S.group];return w.day>=r[0]&&w.day<=r[1]}
 function setGroup(g){if(S.group===g)return;S.group=g;S.day=S.days[g]||GR[g][0];resetModes()}
@@ -496,7 +539,7 @@ var COUNTERS_NAT=[['개','buah, benda umum'],['명','orang (biasa)'],['분','ora
 var COUNTERS_SINO=[['년','tahun'],['월','bulan'],['일','tanggal atau hari ke-'],['분','menit'],['초','detik'],['원','won'],['미터','meter'],['킬로그램','kilogram'],['번','nomor'],['회','kali (frekuensi)'],['과','bab'],['층','lantai'],['호','nomor rumah atau kamar'],['동','blok atau gedung'],['인분','porsi'],['학기','semester'],['학년','tingkat sekolah'],['개월','lamanya bulan'],['달러','dolar']];
 
 /* ---------- state ---------- */
-var S={view:'vocab',group:'eps',days:LS.get('days',{}),tlv:LS.get('tlv','1'),ttab:'home',tg:'all',run:null,tprac:LS.get('tprac',true),day:Math.min(EPS_N,Math.max(1,Number(LS.get('day',1))||1)),mode:'cards',dir:'ko',onlyNew:true,shuffle:false,cards:null,quiz:null,qdir:'mix',qscope:'all',roman:LS.get('roman',true),auto:LS.get('auto',false),hide:false,reveal:{},
+var S={lang:LS.get('lang','ko')==='en'?'en':'ko',elv:LS.get('elv','A1'),ech:null,eans:{},echk:{},view:'vocab',group:'eps',days:LS.get('days',{}),tlv:LS.get('tlv','1'),ttab:'home',tg:'all',run:null,tprac:LS.get('tprac',true),day:Math.min(EPS_N,Math.max(1,Number(LS.get('day',1))||1)),mode:'cards',dir:'ko',onlyNew:true,shuffle:false,cards:null,quiz:null,qdir:'mix',qscope:'all',roman:LS.get('roman',true),auto:LS.get('auto',false),hide:false,reveal:{},
   nsub:'table',nval:'24',nq:null,confirmReset:false,focus:null};
 
 /* ---------- suara ---------- */
@@ -738,9 +781,14 @@ function numView(){
 }
 
 /* ---------- render ---------- */
-function footHTML(){
-  return '<label><input type="checkbox" data-chg="roman"'+(S.roman?' checked':'')+'> Tampilkan cara baca</label><label><input type="checkbox" data-chg="auto"'+(S.auto?' checked':'')+'> Suara otomatis</label><span>Progres tersimpan di browser ini.</span>'
-    +'<button class="btn" data-act="reset">'+(S.confirmReset?'Klik lagi untuk menghapus progres':'Hapus progres')+'</button>';
+function footHTML(){return ''}
+function setView(){
+  return '<section class="panel"><div class="panel-head"><h2>Setelan</h2></div>'+remHTML()
+   +'<div class="sec"><h3>Tampilan belajar</h3><div class="controls" style="flex-direction:column;align-items:flex-start">'
+   +'<label><input type="checkbox" data-chg="roman"'+(S.roman?' checked':'')+'> Tampilkan cara baca (Korea)</label>'
+   +'<label><input type="checkbox" data-chg="auto"'+(S.auto?' checked':'')+'> Suara otomatis (Korea)</label></div></div>'
+   +'<div class="sec"><h3>Data</h3><p class="note">Progres tersimpan di browser ini.</p>'
+   +'<div><button class="btn" data-act="reset">'+(S.confirmReset?'Klik lagi untuk menghapus progres':'Hapus progres')+'</button></div></div></section>';
 }
 function render(){
   var strip=$('#strip'),sl=strip?strip.scrollLeft:0;
@@ -748,8 +796,13 @@ function render(){
   $('#vn').setAttribute('aria-pressed',S.view==='num');
   $('#vt1').setAttribute('aria-pressed',S.view==='topik'&&S.tlv==='1');
   $('#vt2').setAttribute('aria-pressed',S.view==='topik'&&S.tlv==='2');
+  $('#vs').setAttribute('aria-pressed',S.view==='set');
+  ['A1','A2','B1','B2','C1'].forEach(function(k){$('#e'+k).setAttribute('aria-pressed',S.view==='eng'&&S.elv===k)});
+  document.body.setAttribute('data-lang',S.lang);
+  $('#lt').textContent=S.lang==='en'?'Belajar Inggris':'Hafalan Korea';
+  document.querySelectorAll('.langsel button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===S.lang)});
   if(S.view==='vocab')setGroup('eps');
-  $('#app').innerHTML=S.view==='vocab'?vocabView():S.view==='num'?numView():topikView();
+  $('#app').innerHTML=S.view==='vocab'?vocabView():S.view==='num'?numView():S.view==='set'?setView():S.view==='eng'?engView():topikView();
   $('#foot').innerHTML=footHTML();
   var ns=$('#strip');
   if(ns){
@@ -760,6 +813,145 @@ function render(){
   if(S.up){var u=$('#qtop');if(u)u.scrollIntoView({block:'start'});S.up=false}
 }
 
+
+/* ---------- pengingat belajar ---------- */
+var REM=LS.get('rem',{on:false,time:'19:00'});
+function hm(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+/* Service worker tidak bisa baca localStorage, jadi pengaturan disalin ke Cache Storage. */
+function remSync(){
+  try{
+    if(!window.caches)return;
+    caches.open('hk-rem').then(function(c){
+      return c.put(new URL('reminder.json',location.href).href,new Response(JSON.stringify({on:REM.on,time:REM.time,study:LS.get('study',''),sent:LS.get('rsent','')}),{headers:{'Content-Type':'application/json'}}));
+    }).catch(function(){});
+  }catch(e){}
+}
+function remSave(){LS.set('rem',REM);remSync()}
+function studied(){if(LS.get('study','')!==today()){LS.set('study',today());if(REM.on)remSync()}}
+function remSupported(){return 'Notification' in window}
+function remStatus(){
+  if(!remSupported())return 'Browser ini belum mendukung notifikasi. Di iPhone, tambahkan aplikasi ke Layar Utama dulu (iOS 16.4 ke atas), lalu buka dari ikonnya.';
+  if(Notification.permission==='denied')return 'Notifikasi diblokir. Izinkan notifikasi untuk situs atau aplikasi ini di pengaturan perangkatmu.';
+  if(!REM.on)return 'Mati. Aktifkan untuk dapat pengingat setiap hari.';
+  return 'Aktif. Pengingat muncul pukul '+REM.time+' kalau kamu belum belajar hari ini. Agar tetap muncul saat aplikasi tertutup, tambahkan juga ke Kalender.';
+}
+function remHTML(){
+  return '<div class="rem"><label class="remrow"><span><b>Pengingat belajar</b><small>'+esc(remStatus())+'</small></span>'
+   +'<input type="checkbox" data-chg="remon"'+(REM.on?' checked':'')+' aria-label="Aktifkan pengingat belajar"></label>'
+   +(REM.on?'<div class="remrow"><label for="remtime">Jam pengingat</label><input type="time" id="remtime" data-chg="remtime" value="'+esc(REM.time)+'"></div>'
+   +'<div class="btns"><button class="btn" data-act="remtest">Coba notifikasi</button><button class="btn" data-act="remics">Tambah ke Kalender</button></div>':'')
+   +'</div>';
+}
+function remBody(){
+  var n=dueIds().length;
+  return n?n+' kata siap diulang hari ini. Yuk, 10 menit saja.':'Hari ke-'+todayDay()+' menunggu. Luangkan 10 menit untuk hafalan Korea.';
+}
+function remNotify(body){
+  var title='Waktunya belajar Korea',o={body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'hk-reminder',data:{url:'./'}};
+  function fb(){try{new Notification(title,o)}catch(e){}}
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+    navigator.serviceWorker.getRegistration().then(function(r){if(r)return r.showNotification(title,o);fb()}).catch(fb);
+  }else fb();
+}
+function remCheck(){
+  if(!REM.on||!remSupported()||Notification.permission!=='granted')return;
+  var t=today();
+  if(LS.get('study','')===t||LS.get('rsent','')===t||hm()<REM.time)return;
+  LS.set('rsent',t);remSync();
+  if(document.visibilityState==='visible')toast('Waktunya belajar. '+remBody());
+  else remNotify(remBody());
+}
+function remPeriodic(on){
+  try{navigator.serviceWorker.ready.then(function(r){
+    if(!r.periodicSync)return;
+    if(on)r.periodicSync.register('hk-reminder',{minInterval:6*36e5}).catch(function(){});
+    else r.periodicSync.unregister('hk-reminder').catch(function(){});
+  }).catch(function(){})}catch(e){}
+}
+function remEnable(){
+  if(!remSupported()){toast(remStatus());REM.on=false;render();return}
+  var p;try{p=Notification.requestPermission()}catch(e){p=null}
+  Promise.resolve(p).then(function(r){
+    r=r||Notification.permission;
+    if(r!=='granted'){REM.on=false;remSave();toast('Izin notifikasi belum diberikan, jadi pengingat belum aktif.');render();return}
+    REM.on=true;LS.set('rsent',hm()>=REM.time?today():'');remSave();remPeriodic(true);
+    toast('Pengingat aktif setiap hari pukul '+REM.time+'.');render();
+  });
+}
+function remICS(){
+  var d=new Date(),p=REM.time.split(':').map(Number);
+  if(d.getHours()*60+d.getMinutes()>=p[0]*60+p[1])d.setDate(d.getDate()+1);
+  var ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(p[0])+pad(p[1])+'00';
+  var n=new Date(),stamp=n.getUTCFullYear()+pad(n.getUTCMonth()+1)+pad(n.getUTCDate())+'T'+pad(n.getUTCHours())+pad(n.getUTCMinutes())+pad(n.getUTCSeconds())+'Z';
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hafalan Korea//ID','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:pengingat@hafalan-korea','DTSTAMP:'+stamp,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY',
+    'SUMMARY:Waktunya belajar Hafalan Korea','DESCRIPTION:Luangkan 10 menit untuk mengulang kosakata Korea hari ini.','BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Waktunya belajar Hafalan Korea','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'}));
+  a.download='pengingat-hafalan-korea.ics';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  toast('File kalender diunduh. Buka file itu untuk menambahkan pengingat harian.');
+}
+
+/* ---------- belajar Inggris ---------- */
+function eNorm(s){return String(s).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim()}
+function eOK(a,v){
+  var n=eNorm(v);
+  if(/^[\u2014\u2013-]$/.test(a.trim()))return n===''||/^(-|\u2013|\u2014|x|no|nothing|none)$/.test(n);
+  return eNorm(a).split(' / ').some(function(x){return x.trim()===n});
+}
+function eChap(n){return window.ENG.ch.filter(function(c){return c.n===n})[0]}
+function eStat(c){var b=LS.get('eex',{}),d=0,t=0;c.q.forEach(function(e){t+=e.q.length;d+=b[e.id]||0});return [d,t]}
+function engCheck(id){
+  var c=eChap(S.ech),ex=c.q.filter(function(e){return e.id===id})[0];if(!ex)return;
+  var ok=0;ex.q.forEach(function(it,i){if(eOK(it[1],S.eans[id+'.'+i]||''))ok++});
+  S.echk[id]=true;
+  var b=LS.get('eex',{});if(!(b[id]>=ok)){b[id]=ok;LS.set('eex',b)}
+  studied();
+}
+function engReset(id){
+  delete S.echk[id];
+  Object.keys(S.eans).forEach(function(k){if(k.indexOf(id+'.')===0)delete S.eans[k]});
+}
+function engView(){
+  if(!window.ENG)return '<section class="panel"><p class="lead">Materi bahasa Inggris belum termuat. Muat ulang halaman saat online.</p></section>';
+  if(S.ech)return engChapter(S.ech);
+  var E=window.ENG,lv=S.elv,list=E.ch.filter(function(c){return c.lv===lv}),g=LS.get('eg',{});
+  var know=list.filter(function(c){return g[c.n]}).length;
+  var h='<div style="display:flex;flex-direction:column;gap:16px"><p class="eyebrow">Grammar Inggris · A1 sampai C1</p>';
+  h+='<p class="count"><b>'+lv+'</b> · '+esc(E.lv[lv])+' · '+know+' dari '+list.length+' bab sudah paham</p>';
+  h+='<ol class="steps">'+list.map(function(c){
+    var s=eStat(c),sub=(g[c.n]?'Paham · ':'')+(s[1]?s[0]+' dari '+s[1]+' soal benar':'Belum ada latihan');
+    return '<li><button class="step" data-act="ech" data-n="'+c.n+'"><span class="sn">'+c.n+'</span><span class="st"><b>'+esc(c.t)+'</b><small>'+esc(sub)+'</small></span><span class="sa">\u203a</span></button></li>';
+  }).join('')+'</ol>';
+  h+='<p class="note">Penjelasan dalam bahasa Inggris. Materi: icanspeak English, English grammar A1\u2013C1 (icanspeak.it/english/grammar), bebas dipakai dan dibagikan. Tabel di buku aslinya tidak ikut dimuat.</p></div>';
+  return h;
+}
+function engChapter(n){
+  var E=window.ENG,c=eChap(n),g=LS.get('eg',{}),b=LS.get('eex',{}),i=E.ch.indexOf(c);
+  var h='<div style="display:flex;flex-direction:column;gap:16px"><div class="runtop"><button class="btn" data-act="eback">\u2039 Daftar bab</button><span class="count">Bab '+c.n+' dari '+E.ch.length+'</span></div>';
+  h+='<section class="panel"><p class="eyebrow">'+c.lv+' · '+esc(E.lv[c.lv])+'</p><h2>'+esc(c.t)+'</h2>';
+  if(c.s)h+='<p class="lead">'+esc(c.s)+'</p>';
+  if(c.p)h+='<div class="gcard"><span class="gform">Pola kalimat</span><p class="gdesc"><b>'+esc(c.p)+'</b></p>'+(c.e?'<p class="note">Contoh: '+esc(c.e)+'</p>':'')+'</div>';
+  if(c.r.length)h+='<div class="sec"><h3>Aturan</h3><ul class="erule">'+c.r.map(function(r){return '<li>'+(r[0]?'<b>'+esc(r[0])+':</b> ':'')+esc(r[1])+'</li>'}).join('')+'</ul></div>';
+  (c.x||[]).forEach(function(x){h+='<div class="box">'+(x[0]?'<h3>'+esc(x[0])+'</h3>':'')+'<ul>'+x[1].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>'});
+  if(c.m)h+='<p class="note"><b>Ingat:</b> '+esc(c.m)+'</p>';
+  h+='<button class="btn" data-act="eknow" aria-pressed="'+(!!g[c.n])+'">'+(g[c.n]?'Sudah paham \u2713':'Tandai sudah paham')+'</button></section>';
+  c.q.forEach(function(ex){
+    var done=!!S.echk[ex.id],ok=0;
+    h+='<section class="panel"><h3>Latihan '+esc(ex.id)+': '+esc(ex.t)+'</h3>'+(ex.i?'<p class="eins">'+esc(ex.i)+'</p>':'');
+    h+='<div>'+ex.q.map(function(it,k){
+      var key=ex.id+'.'+k,v=S.eans[key]||'',good=done&&eOK(it[1],v);if(good)ok++;
+      var inp='<input class="ein" data-ek="'+key+'" value="'+esc(v)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Jawaban nomor '+(k+1)+'"'+(done?' readonly':'')+'>';
+      var parts=it[0].split('________'),line=parts.length===2?esc(parts[0])+inp+esc(parts[1]):esc(it[0])+' '+inp;
+      return '<div class="eq'+(done?(good?' ok':' no'):'')+'"><span>'+line+'</span>'+(done?'<span class="eans">'+(good?'Benar':'Jawaban: '+esc(it[1]))+'</span>':'')+'</div>';
+    }).join('')+'</div>';
+    h+=done?'<p class="escore">Benar '+ok+' dari '+ex.q.length+'</p><div><button class="btn" data-act="ereset" data-x="'+esc(ex.id)+'">Ulangi</button></div>'
+      :'<div><button class="btn primary" data-act="echk" data-x="'+esc(ex.id)+'">Periksa jawaban</button></div>';
+    h+='</section>';
+  });
+  h+='<div class="enav">'+(i>0?'<button class="btn" data-act="ech" data-n="'+E.ch[i-1].n+'">\u2039 '+esc(E.ch[i-1].t)+'</button>':'<span></span>')+(i<E.ch.length-1?'<button class="btn" data-act="ech" data-n="'+E.ch[i+1].n+'">'+esc(E.ch[i+1].t)+' \u203a</button>':'')+'</div></div>';
+  return h;
+}
 
 /* ---------- belajar TOPIK ---------- */
 var CIRC=['①','②','③','④'];
@@ -836,6 +1028,7 @@ function runScore(r){
 }
 function finishRun(r){
   r.done=true;
+  studied();
   if(r.redo)return;
   var sc=runScore(r),k=r.kind==='latihan'?'l'+r.lv:'s'+r.lv+r.sec,b=tbestAll();
   if(!b[k]||sc.e>b[k].s){b[k]={s:sc.e,m:sc.m};LS.set('tbest',b)}
@@ -915,7 +1108,7 @@ document.addEventListener('click',function(e){
   var a=el.dataset.act,c,q;
   if(a!=='reset'&&S.confirmReset)S.confirmReset=false;
   switch(a){
-    case 'view':S.view=el.dataset.v;if(el.dataset.lv&&el.dataset.lv!==S.tlv){S.tlv=el.dataset.lv;LS.set('tlv',S.tlv);S.run=null;S.tg='all'}break;
+    case 'view':if(el.dataset.v==='eng'&&S.view==='eng')S.ech=null;S.view=el.dataset.v;if(el.dataset.lv&&el.dataset.lv!==S.tlv){S.tlv=el.dataset.lv;LS.set('tlv',S.tlv);S.run=null;S.tg='all'}break;
     case 'day':S.day=Number(el.dataset.d);resetModes();S.center=true;break;
     case 'mode':S.mode=el.dataset.m;S.cards=null;break;
     case 'dir':S.dir=el.dataset.v;break;
@@ -929,6 +1122,16 @@ document.addEventListener('click',function(e){
     case 'missed':c=S.cards;S.cards={src:c.src,day:c.day,deck:shuffle(c.missed),i:0,flipped:false,yes:0,no:0,missed:[]};break;
     case 'alloff':S.onlyNew=false;S.cards=null;break;
     case 'speak':speak(el.dataset.t);return;
+    case 'remtest':remNotify(remBody());toast('Notifikasi percobaan dikirim.');return;
+    case 'remics':remICS();return;
+    case 'lang':if(S.lang===el.dataset.v)return;S.lang=el.dataset.v;LS.set('lang',S.lang);S.ech=null;S.run=null;if(S.view!=='set')S.view=S.lang==='en'?'eng':'vocab';setTimeout(function(){window.scrollTo(0,0)},0);break;
+    case 'elvtab':S.view='eng';S.elv=el.dataset.v;LS.set('elv',S.elv);S.ech=null;setTimeout(function(){window.scrollTo(0,0)},0);break;
+    case 'elv':S.elv=el.dataset.v;LS.set('elv',S.elv);S.ech=null;break;
+    case 'ech':S.ech=Number(el.dataset.n);setTimeout(function(){window.scrollTo(0,0)},0);break;
+    case 'eback':S.ech=null;setTimeout(function(){window.scrollTo(0,0)},0);break;
+    case 'eknow':var eg=LS.get('eg',{}),en=String(S.ech);if(eg[en])delete eg[en];else{eg[en]=1;studied()}LS.set('eg',eg);break;
+    case 'echk':engCheck(el.dataset.x);break;
+    case 'ereset':engReset(el.dataset.x);break;
     case 'qdir':S.qdir=el.dataset.v;break;
     case 'qscope':S.qscope=el.dataset.v;break;
     case 'qstart':case 'qagain':S.quiz=buildQuiz();break;
@@ -949,7 +1152,7 @@ document.addEventListener('click',function(e){
     case 'nnext':q=S.nq;q.i++;if(q.i>=q.qs.length)q.done=true;break;
     case 'reset':
       if(!S.confirmReset){S.confirmReset=true;break}
-      prog={};LS.del('prog');LS.del('tg');LS.del('tbest');S.confirmReset=false;resetModes();break;
+      prog={};LS.del('prog');LS.del('tg');LS.del('tbest');LS.del('eg');LS.del('eex');S.eans={};S.echk={};S.confirmReset=false;resetModes();break;
     case 'tlv':S.tlv=el.dataset.v;LS.set('tlv',S.tlv);S.run=null;S.tg='all';break;
     case 'ttab':S.ttab=el.dataset.v;S.run=null;break;
     case 'tgf':S.tg=el.dataset.v;break;
@@ -972,6 +1175,8 @@ document.addEventListener('change',function(e){
   if(t.id==='catsel'){S.day=Number(t.value);S.days[S.group]=S.day;LS.set('days',S.days);if(S.group==='eps')LS.set('day',S.day);resetModes();render();return}
   if(t.id==='startdate'){if(t.value){start=t.value;LS.set('start',start);S.day=todayDay();resetModes();S.center=true;render()}return}
   var k=t.dataset&&t.dataset.chg;if(!k)return;
+  if(k==='remon'){if(t.checked)remEnable();else{REM.on=false;remSave();remPeriodic(false);render()}return}
+  if(k==='remtime'){if(/^\d\d:\d\d$/.test(t.value)){REM.time=t.value;LS.set('rsent',hm()>=REM.time?today():'');remSave();toast('Pengingat diatur pukul '+REM.time+'.')}render();return}
   if(k==='roman'){S.roman=t.checked;LS.set('roman',t.checked)}
   if(k==='auto'){S.auto=t.checked;LS.set('auto',t.checked)}
   if(k==='onlynew'){S.onlyNew=t.checked;S.cards=null}
@@ -981,6 +1186,7 @@ document.addEventListener('change',function(e){
   render();
 });
 document.addEventListener('input',function(e){
+  if(e.target.dataset&&e.target.dataset.ek){S.eans[e.target.dataset.ek]=e.target.value;return}
   if(e.target.id==='nin'){S.nval=e.target.value;$('#nout').innerHTML=nReadout(S.nval)}
 });
 (function(){
@@ -1013,6 +1219,9 @@ document.addEventListener('keydown',function(e){
 });
 checkVoice();
 try{speechSynthesis.addEventListener('voiceschanged',checkVoice)}catch(e){}
+remSync();remCheck();setInterval(remCheck,30000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')remCheck()});
+if(S.lang==='en')S.view='eng';
 S.center=true;
 render();
 })();
